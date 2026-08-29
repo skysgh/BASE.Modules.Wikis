@@ -259,7 +259,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
             bool canManageMedia = await this._accessAuthorizationService
                 .IsPagePermittedAsync(
                     wikiPageId,
-                    WikiPermissionsConfigurationObject.Permissions.ManageMedia,
+                    WikiPermissionsGroup.Permissions.ManageMedia,
                     cancellationToken)
                 .ConfigureAwait(false);
 
@@ -271,7 +271,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
             bool canAuthor = await this._accessAuthorizationService
                 .IsPagePermittedAsync(
                     wikiPageId,
-                    WikiPermissionsConfigurationObject.Permissions.Author,
+                    WikiPermissionsGroup.Permissions.Author,
                     cancellationToken)
                 .ConfigureAwait(false);
 
@@ -378,7 +378,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
             bool permitted = await this._accessAuthorizationService
                 .IsPagePermittedAsync(
                     handle.WikiPageFK,
-                    WikiPermissionsConfigurationObject.Permissions.Read,
+                    WikiPermissionsGroup.Permissions.Read,
                     cancellationToken)
                 .ConfigureAwait(false);
 

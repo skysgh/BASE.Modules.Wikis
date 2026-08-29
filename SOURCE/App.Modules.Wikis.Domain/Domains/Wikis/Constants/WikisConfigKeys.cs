@@ -10,7 +10,7 @@ namespace App.Modules.Wikis.Domain.Domains.Wikis.Constants
     /// <para>
     /// All keys are composed from constants (no magic strings) and hang off the
     /// shared services configuration root. These keys back the
-    /// <see cref="Configuration.Implementations.WikiConfigurationObject"/> and
+    /// <see cref="Configuration.Implementations.WikiConfigurationsGroup"/> and
     /// let administrators tune resolution and rendering behaviour per
     /// deployment.
     /// </para>

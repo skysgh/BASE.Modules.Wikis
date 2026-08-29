@@ -16,7 +16,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services
         /// Returns the operator-configured client-side defaults for the wiki
         /// host component (namespace, slug, root document name, no-content
         /// message). This projection is read from
-        /// <see cref="Domain.Domains.Wikis.Configuration.Implementations.WikiConfigurationObject"/>
+        /// <see cref="Domain.Domains.Wikis.Configuration.Implementations.WikiConfigurationsGroup"/>
         /// and requires no database access.
         /// </summary>
         /// <returns>A populated <see cref="WikiClientConfigReadDto"/>.</returns>

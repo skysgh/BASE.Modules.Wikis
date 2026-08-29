@@ -30,7 +30,7 @@ namespace App.Modules.Wikis.Domain.Domains.Wikis.Configuration.Implementations
         SectionPath,
         "Wiki Configuration",
         "Configuration governing wiki resolution, rendering, editor behavior, and body storage defaults.")]
-    public class WikiConfigurationObject : IConfigurationsGroup
+    public class WikiConfigurationsGroup : IConfigurationsGroup
     {
         /// <summary>
         /// Configuration section path for the wiki behaviour settings.

@@ -11,7 +11,7 @@ namespace App.Modules.Wikis.Domain.Domains.Wikis.Enums
     /// the ADR-018E content-format DSL). Unlike a media asset (which is always an
     /// immutable object-store blob), the body's location is an administrator
     /// choice, surfaced through
-    /// <see cref="Configuration.Implementations.WikiConfigurationObject.BodyStoragePrimarySink"/>
+    /// <see cref="Configuration.Implementations.WikiConfigurationsGroup.BodyStoragePrimarySink"/>
     /// and the mirror-sink list, so the DB-vs-blob-vs-file decision can be made
     /// per environment without forking the core wiki model.
     /// </para>

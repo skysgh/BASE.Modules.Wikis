@@ -20,7 +20,7 @@ namespace App.Modules.Wikis.Domain.Domains.Wikis.Permissions
     /// administering share-based access, and configuring module behaviour.
     /// </para>
     /// </remarks>
-    public class WikiPermissionsConfigurationObject : IPermissionsGroup
+    public class WikiPermissionsGroup : IPermissionsGroup
     {
         /// <summary>
         /// Permissions governing wiki content and administration.

@@ -2,7 +2,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos
 {
     /// <summary>
     /// Lightweight read DTO projecting the subset of
-    /// <see cref="Domain.Domains.Wikis.Configuration.Implementations.WikiConfigurationObject"/>
+    /// <see cref="Domain.Domains.Wikis.Configuration.Implementations.WikiConfigurationsGroup"/>
     /// that the client-side wiki host component needs to initialise itself.
     /// </summary>
     /// <remarks>

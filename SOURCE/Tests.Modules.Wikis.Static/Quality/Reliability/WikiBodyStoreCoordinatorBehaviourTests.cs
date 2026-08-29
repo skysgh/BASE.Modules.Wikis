@@ -1,7 +1,6 @@
 using App.Modules.Wikis.Domain.Domains.Wikis.Configuration.Implementations;
 using App.Modules.Wikis.Domain.Domains.Wikis.Enums;
 using App.Modules.Wikis.Domain.Domains.Wikis.Services.BodyStorage;
-using App.Modules.Sys.Infrastructure.Services.Contracts;
 using App.Modules.Sys.Shared.Domains.Diagnostics;
 using App.Modules.Sys.Shared.Models.Enums;
 using Tests.Modules.Wikis.Static.Helpers;
@@ -149,7 +148,7 @@ namespace Tests.Modules.Wikis.Static.Quality.Reliability
         }
 
         private static IWikiBodyStoreCoordinator CreateCoordinator(
-            WikiConfigurationObject configuration,
+            WikiConfigurationsGroup configuration,
             params IWikiBodyStore[] sinks)
         {
             Type coordinatorType = AssemblyUnderTest.AllConcreteTypes
@@ -158,18 +157,18 @@ namespace Tests.Modules.Wikis.Static.Quality.Reliability
             object instance = Activator.CreateInstance(
                 coordinatorType,
                 (IEnumerable<IWikiBodyStore>)sinks,
-                new FakeAppConfiguration(configuration),
+                configuration,
                 new NoOpAppLogger())!;
 
             return (IWikiBodyStoreCoordinator)instance;
         }
 
-        private static WikiConfigurationObject Config(
+        private static WikiConfigurationsGroup Config(
             WikiBodyStorageSinkKind primary,
             IReadOnlyList<WikiBodyStorageSinkKind> mirrors,
             bool failIfMirrorUnavailable = false)
         {
-            return new WikiConfigurationObject
+            return new WikiConfigurationsGroup
             {
                 BodyStoragePrimarySink = primary,
                 BodyStorageMirrorSinks = mirrors,
@@ -244,21 +243,6 @@ namespace Tests.Modules.Wikis.Static.Quality.Reliability
             {
                 throw new IOException("Simulated mirror failure.");
             }
-        }
-
-        /// <summary>A fake <see cref="IAppConfiguration{T}"/> over a fixed instance.</summary>
-        private sealed class FakeAppConfiguration : IAppConfiguration<WikiConfigurationObject>
-        {
-            private readonly WikiConfigurationObject _value;
-
-            public FakeAppConfiguration(WikiConfigurationObject value)
-            {
-                this._value = value;
-            }
-
-            public WikiConfigurationObject Value => this._value;
-
-            public WikiConfigurationObject GetValueOrDefault() => this._value;
         }
 
         /// <summary>A no-op <see cref="IAppLogger"/> for tests.</summary>

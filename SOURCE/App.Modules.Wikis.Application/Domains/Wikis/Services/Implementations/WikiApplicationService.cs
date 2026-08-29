@@ -1,7 +1,6 @@
 using App.Modules.Wikis.Domain.Domains.Wikis.Entities.Implementations;
 using App.Modules.Sys.Application.Base;
 using App.Modules.Sys.Infrastructure.Services;
-using App.Modules.Sys.Infrastructure.Services.Contracts;
 using App.Modules.Sys.Shared.Domains.Diagnostics;
 using App.Modules.Sys.Shared.Repositories;
 using App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos;
@@ -16,7 +15,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
         : CrustStateAppServiceBase<Wiki, WikiReadDto, WikiWriteDto, WikiWriteDto>,
           IWikiApplicationService
     {
-        private readonly IAppConfiguration<WikiConfigurationObject> _configuration;
+        private readonly WikiConfigurationsGroup _configuration;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="WikiApplicationService"/> class.
@@ -28,24 +27,22 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
         public WikiApplicationService(
             ICrustStateRepository<Wiki> repository,
             IObjectMappingService mapper,
-            IAppConfiguration<WikiConfigurationObject> configuration,
+            WikiConfigurationsGroup configuration,
             IAppLogger logger)
             : base(repository, mapper, logger)
         {
-            this._configuration = configuration;
+            this._configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
         }
 
         /// <inheritdoc />
         public WikiClientConfigReadDto GetClientConfig()
         {
-            WikiConfigurationObject config = this._configuration.GetValueOrDefault();
-
             return new WikiClientConfigReadDto
             {
-                DefaultHostNamespace = config.DefaultHostNamespace,
-                DefaultHostSlug = config.DefaultHostSlug,
-                DefaultRootDocumentName = config.DefaultRootDocumentName,
-                NoContentMessage = config.NoContentMessage,
+                DefaultHostNamespace = this._configuration.DefaultHostNamespace,
+                DefaultHostSlug = this._configuration.DefaultHostSlug,
+                DefaultRootDocumentName = this._configuration.DefaultRootDocumentName,
+                NoContentMessage = this._configuration.NoContentMessage,
             };
         }
     }

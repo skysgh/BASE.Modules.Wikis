@@ -1,7 +1,6 @@
 using App.Modules.Wikis.Domain.Domains.Wikis.Entities.Implementations;
 using App.Modules.Sys.Application.Base;
 using App.Modules.Sys.Infrastructure.Services;
-using App.Modules.Sys.Infrastructure.Services.Contracts;
 using App.Modules.Sys.Shared.Domains.Diagnostics;
 using App.Modules.Sys.Shared.Repositories;
 using App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos;
@@ -23,7 +22,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
         private readonly IWikiRepository _wikiRepository;
         private readonly IWikiPageVersionRepository _versionRepository;
         private readonly IWikiBodyStoreCoordinator _bodyStoreCoordinator;
-        private readonly IAppConfiguration<WikiConfigurationObject> _configuration;
+        private readonly WikiConfigurationsGroup _configuration;
         private readonly IWikiAccessAuthorizationService _accessAuthorizationService;
 
         /// <summary>
@@ -42,7 +41,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
             IWikiRepository wikiRepository,
             IWikiPageVersionRepository versionRepository,
             IWikiBodyStoreCoordinator bodyStoreCoordinator,
-            IAppConfiguration<WikiConfigurationObject> configuration,
+            WikiConfigurationsGroup configuration,
             IWikiAccessAuthorizationService accessAuthorizationService,
             IObjectMappingService mapper,
             IAppLogger logger)
@@ -51,7 +50,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
             this._wikiRepository = wikiRepository;
             this._versionRepository = versionRepository;
             this._bodyStoreCoordinator = bodyStoreCoordinator;
-            this._configuration = configuration;
+            this._configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
             this._accessAuthorizationService = accessAuthorizationService;
         }
 
@@ -141,7 +140,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
                 bool canCreateInWiki = await this._accessAuthorizationService
                     .IsWikiPermittedAsync(
                         request.WikiFK,
-                        WikiPermissionsConfigurationObject.Permissions.Author,
+                        WikiPermissionsGroup.Permissions.Author,
                         cancellationToken)
                     .ConfigureAwait(false);
 
@@ -156,7 +155,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
                 bool canAuthorPage = await this._accessAuthorizationService
                     .IsPagePermittedAsync(
                         page.Id,
-                        WikiPermissionsConfigurationObject.Permissions.Author,
+                        WikiPermissionsGroup.Permissions.Author,
                         cancellationToken)
                     .ConfigureAwait(false);
 
@@ -211,7 +210,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
             int nextVersionNumber = lastVersionNumber + 1;
 
             string contentFormatKey = string.IsNullOrWhiteSpace(request.ContentFormatKey)
-                ? this._configuration.GetValueOrDefault().DefaultContentFormatKey
+                ? this._configuration.DefaultContentFormatKey
                 : request.ContentFormatKey.Trim();
 
             // 3. Build the new immutable version in memory. Its identity is

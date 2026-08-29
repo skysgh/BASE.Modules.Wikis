@@ -10,7 +10,7 @@ namespace App.Modules.Wikis.Domain.Domains.Wikis.Enums
     /// document (<c>a/b/c/home</c>) and only then fall back to a leaf page
     /// (<c>a/b/c</c>), or the reverse, or only ever one of them. This is a
     /// per-deployment administrator choice, surfaced through
-    /// <see cref="Configuration.Implementations.WikiConfigurationObject.FolderIndexResolutionMode"/>.
+    /// <see cref="Configuration.Implementations.WikiConfigurationsGroup.FolderIndexResolutionMode"/>.
     /// </para>
     /// <para>
     /// Follows the framework enum convention: the first four members are the

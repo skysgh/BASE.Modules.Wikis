@@ -2,7 +2,6 @@ using App.Modules.Wikis.Domain.Domains.Wikis.Configuration.Implementations;
 using App.Modules.Wikis.Domain.Domains.Wikis.Constants;
 using App.Modules.Wikis.Domain.Domains.Wikis.Enums;
 using App.Modules.Wikis.Domain.Domains.Wikis.Services.BodyStorage;
-using App.Modules.Sys.Infrastructure.Services.Contracts;
 using App.Modules.Sys.Shared.Domains.Diagnostics;
 
 namespace App.Modules.Wikis.Infrastructure.Domains.Wikis.Services.BodyStorage.Implementations
@@ -16,7 +15,7 @@ namespace App.Modules.Wikis.Infrastructure.Domains.Wikis.Services.BodyStorage.Im
     /// <remarks>
     /// <para>
     /// <b>Never the module source tree.</b> The file root is
-    /// <see cref="WikiConfigurationObject.BodyStorageFileSystemContentRepositoryRootPath"/>,
+    /// <see cref="WikiConfigurationsGroup.BodyStorageFileSystemContentRepositoryRootPath"/>,
     /// which must be an absolute path outside application source (e.g. a dedicated
     /// wiki content Git working copy). If that root is unset or does not exist,
     /// this sink <b>fails loudly</b> — it logs and throws rather than ever writing
@@ -39,7 +38,7 @@ namespace App.Modules.Wikis.Infrastructure.Domains.Wikis.Services.BodyStorage.Im
     /// </remarks>
     public sealed class WikiFileSystemBodyStore : IWikiBodyStore
     {
-        private readonly IAppConfiguration<WikiConfigurationObject> _configuration;
+        private readonly WikiConfigurationsGroup _configuration;
         private readonly IAppLogger _logger;
 
         /// <summary>
@@ -48,11 +47,11 @@ namespace App.Modules.Wikis.Infrastructure.Domains.Wikis.Services.BodyStorage.Im
         /// <param name="configuration">Accessor for the wiki configuration object.</param>
         /// <param name="logger">Logger for diagnostics.</param>
         public WikiFileSystemBodyStore(
-            IAppConfiguration<WikiConfigurationObject> configuration,
+            WikiConfigurationsGroup configuration,
             IAppLogger logger)
         {
-            this._configuration = configuration;
-            this._logger = logger;
+            this._configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+            this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
         /// <inheritdoc />
@@ -125,8 +124,7 @@ namespace App.Modules.Wikis.Infrastructure.Domains.Wikis.Services.BodyStorage.Im
         /// </summary>
         private string ResolveContentRepositoryRootOrThrow()
         {
-            WikiConfigurationObject configuration = this._configuration.GetValueOrDefault();
-            string? root = configuration.BodyStorageFileSystemContentRepositoryRootPath?.Trim();
+            string? root = this._configuration.BodyStorageFileSystemContentRepositoryRootPath?.Trim();
 
             if (string.IsNullOrWhiteSpace(root))
             {

@@ -1,7 +1,6 @@
 using App.Modules.Wikis.Domain.Domains.Wikis.Configuration.Implementations;
 using App.Modules.Wikis.Domain.Domains.Wikis.Enums;
 using App.Modules.Wikis.Domain.Domains.Wikis.Services.BodyStorage;
-using App.Modules.Sys.Infrastructure.Services.Contracts;
 using App.Modules.Sys.Shared.Domains.Diagnostics;
 
 namespace App.Modules.Wikis.Infrastructure.Domains.Wikis.Services.BodyStorage.Implementations
@@ -17,7 +16,7 @@ namespace App.Modules.Wikis.Infrastructure.Domains.Wikis.Services.BodyStorage.Im
     /// result — and therefore its locator — is what the version row persists),
     /// then best-effort to each configured mirror sink. A mirror failure is logged
     /// and tolerated unless
-    /// <see cref="WikiConfigurationObject.BodyStorageFailIfMirrorSinkUnavailable"/>
+    /// <see cref="WikiConfigurationsGroup.BodyStorageFailIfMirrorSinkUnavailable"/>
     /// is set, so a missing content repo never blocks authoring by default.
     /// </para>
     /// <para>
@@ -34,7 +33,7 @@ namespace App.Modules.Wikis.Infrastructure.Domains.Wikis.Services.BodyStorage.Im
     public sealed class WikiBodyStoreCoordinator : IWikiBodyStoreCoordinator
     {
         private readonly Dictionary<WikiBodyStorageSinkKind, IWikiBodyStore> _sinksByKind;
-        private readonly IAppConfiguration<WikiConfigurationObject> _configuration;
+        private readonly WikiConfigurationsGroup _configuration;
         private readonly IAppLogger _logger;
 
         /// <summary>
@@ -45,7 +44,7 @@ namespace App.Modules.Wikis.Infrastructure.Domains.Wikis.Services.BodyStorage.Im
         /// <param name="logger">Logger for diagnostics.</param>
         public WikiBodyStoreCoordinator(
             IEnumerable<IWikiBodyStore> bodyStores,
-            IAppConfiguration<WikiConfigurationObject> configuration,
+            WikiConfigurationsGroup configuration,
             IAppLogger logger)
         {
             ArgumentNullException.ThrowIfNull(bodyStores);
@@ -58,7 +57,7 @@ namespace App.Modules.Wikis.Infrastructure.Domains.Wikis.Services.BodyStorage.Im
             }
 
             this._sinksByKind = map;
-            this._configuration = configuration;
+            this._configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
             this._logger = logger;
         }
 
@@ -70,7 +69,7 @@ namespace App.Modules.Wikis.Infrastructure.Domains.Wikis.Services.BodyStorage.Im
         {
             ArgumentNullException.ThrowIfNull(context);
 
-            WikiConfigurationObject configuration = this._configuration.GetValueOrDefault();
+            WikiConfigurationsGroup configuration = this._configuration;
 
             IWikiBodyStore primary = this.ResolveSinkOrThrow(configuration.BodyStoragePrimarySink, isPrimary: true);
 
@@ -92,7 +91,7 @@ namespace App.Modules.Wikis.Infrastructure.Domains.Wikis.Services.BodyStorage.Im
         {
             ArgumentNullException.ThrowIfNull(context);
 
-            WikiConfigurationObject configuration = this._configuration.GetValueOrDefault();
+            WikiConfigurationsGroup configuration = this._configuration;
             IWikiBodyStore primary = this.ResolveSinkOrThrow(configuration.BodyStoragePrimarySink, isPrimary: true);
 
             return primary.GetBodyBytesAsync(context, bodyLocator, cancellationToken);
@@ -102,12 +101,12 @@ namespace App.Modules.Wikis.Infrastructure.Domains.Wikis.Services.BodyStorage.Im
         /// Writes the body to each configured mirror sink (other than the primary),
         /// best-effort by default. A mirror failure is logged; it only propagates
         /// when the deployment opts in via
-        /// <see cref="WikiConfigurationObject.BodyStorageFailIfMirrorSinkUnavailable"/>.
+        /// <see cref="WikiConfigurationsGroup.BodyStorageFailIfMirrorSinkUnavailable"/>.
         /// </summary>
         private async Task MirrorAsync(
             WikiBodyStoreContext context,
             ReadOnlyMemory<byte> body,
-            WikiConfigurationObject configuration,
+            WikiConfigurationsGroup configuration,
             WikiBodyStorageSinkKind primaryKind,
             CancellationToken cancellationToken)
         {
@@ -154,7 +153,7 @@ namespace App.Modules.Wikis.Infrastructure.Domains.Wikis.Services.BodyStorage.Im
         /// mirror writes to be mandatory.
         /// </summary>
         private void HandleMirrorProblem(
-            WikiConfigurationObject configuration,
+            WikiConfigurationsGroup configuration,
             string message,
             Exception? exception)
         {

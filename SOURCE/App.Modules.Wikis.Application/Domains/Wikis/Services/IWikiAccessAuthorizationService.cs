@@ -30,7 +30,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services
         /// <param name="wikiPageId">The page the permission is required on.</param>
         /// <param name="permissionKey">
         /// The required permission key, e.g.
-        /// <see cref="Domain.Domains.Wikis.Permissions.WikiPermissionsConfigurationObject.Permissions.Read"/>.
+        /// <see cref="Domain.Domains.Wikis.Permissions.WikiPermissionsGroup.Permissions.Read"/>.
         /// </param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>
@@ -51,7 +51,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services
         /// <param name="wikiId">The wiki root the permission is required on.</param>
         /// <param name="permissionKey">
         /// The required permission key, e.g.
-        /// <see cref="Domain.Domains.Wikis.Permissions.WikiPermissionsConfigurationObject.Permissions.Author"/>.
+        /// <see cref="Domain.Domains.Wikis.Permissions.WikiPermissionsGroup.Permissions.Author"/>.
         /// </param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>

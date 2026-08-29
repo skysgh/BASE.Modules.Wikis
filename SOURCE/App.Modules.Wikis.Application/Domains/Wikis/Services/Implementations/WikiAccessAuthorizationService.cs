@@ -144,7 +144,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
                 // while non-read permissions still require authentication.
                 // Once ACL rows are present, they are authoritative and this
                 // fallback no longer applies.
-                if (permissionKey == WikiPermissionsConfigurationObject.Permissions.Read)
+                if (permissionKey == WikiPermissionsGroup.Permissions.Read)
                 {
                     return true;
                 }

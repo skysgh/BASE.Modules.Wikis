@@ -1,6 +1,5 @@
-using App.Modules.Sys.Infrastructure.Services;
-using App.Modules.Sys.Infrastructure.Services.Contracts;
 using App.Modules.Sys.Shared.Domains.Diagnostics;
+using App.Modules.Sys.Infrastructure.Services;
 using App.Modules.Sys.Shared.Repositories;
 using App.Modules.Wikis.Application.Domains.Wikis.Services;
 using App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations;
@@ -31,7 +30,7 @@ namespace Tests.Modules.Wikis.Static.Application
             IWikiRepository wikiRepository = Substitute.For<IWikiRepository>();
             IWikiPageVersionRepository versionRepository = Substitute.For<IWikiPageVersionRepository>();
             IWikiBodyStoreCoordinator bodyStoreCoordinator = Substitute.For<IWikiBodyStoreCoordinator>();
-            IAppConfiguration<WikiConfigurationObject> configuration = Substitute.For<IAppConfiguration<WikiConfigurationObject>>();
+            WikiConfigurationsGroup configuration = new WikiConfigurationsGroup();
             IWikiAccessAuthorizationService accessAuthorizationService = Substitute.For<IWikiAccessAuthorizationService>();
             IObjectMappingService mapper = Substitute.For<IObjectMappingService>();
             IAppLogger logger = Substitute.For<IAppLogger>();
@@ -80,7 +79,7 @@ namespace Tests.Modules.Wikis.Static.Application
             IWikiRepository wikiRepository = Substitute.For<IWikiRepository>();
             IWikiPageVersionRepository versionRepository = Substitute.For<IWikiPageVersionRepository>();
             IWikiBodyStoreCoordinator bodyStoreCoordinator = Substitute.For<IWikiBodyStoreCoordinator>();
-            IAppConfiguration<WikiConfigurationObject> configuration = Substitute.For<IAppConfiguration<WikiConfigurationObject>>();
+            WikiConfigurationsGroup configuration = new WikiConfigurationsGroup();
             IWikiAccessAuthorizationService accessAuthorizationService = Substitute.For<IWikiAccessAuthorizationService>();
             IObjectMappingService mapper = Substitute.For<IObjectMappingService>();
             IAppLogger logger = Substitute.For<IAppLogger>();

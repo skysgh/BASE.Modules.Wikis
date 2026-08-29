@@ -8,7 +8,7 @@ namespace App.Modules.Wikis.Domain.Domains.Wikis.Constants
     /// These are the shipped defaults and structural literals of the wiki
     /// domain. Where a value is administrator-overridable, the corresponding
     /// default here is reused as the seed default on
-    /// <see cref="Configuration.Implementations.WikiConfigurationObject"/> so the
+    /// <see cref="Configuration.Implementations.WikiConfigurationsGroup"/> so the
     /// shipped default and the config default never drift apart.
     /// </para>
     /// </remarks>
@@ -71,7 +71,7 @@ namespace App.Modules.Wikis.Domain.Domains.Wikis.Constants
         /// <summary>
         /// The shipped default for how the draw.io diagram editor application is
         /// sourced, reused as the seed default on
-        /// <see cref="Configuration.Implementations.WikiConfigurationObject.DrawioEditorSourceMode"/>.
+        /// <see cref="Configuration.Implementations.WikiConfigurationsGroup.DrawioEditorSourceMode"/>.
         /// <para>
         /// <c>Remote</c> by design: the governance-sensitive concern is local
         /// storage of content, not loading the editor from a hosted origin, so
@@ -141,7 +141,7 @@ namespace App.Modules.Wikis.Domain.Domains.Wikis.Constants
         /// <summary>
         /// The shipped default authoritative body storage sink for new page
         /// versions (ADR-018N). Reused as the seed default on
-        /// <see cref="Configuration.Implementations.WikiConfigurationObject.BodyStoragePrimarySink"/>.
+        /// <see cref="Configuration.Implementations.WikiConfigurationsGroup.BodyStoragePrimarySink"/>.
         /// <para>
         /// <c>Database</c> by design: it is transactional with the version row,
         /// is directly full-text indexable (ADR-018 §3.5 / feature F23), and is

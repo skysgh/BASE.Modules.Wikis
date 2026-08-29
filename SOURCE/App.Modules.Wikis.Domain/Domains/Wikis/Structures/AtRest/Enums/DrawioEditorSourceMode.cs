@@ -7,7 +7,7 @@ namespace App.Modules.Wikis.Domain.Domains.Wikis.Enums
     /// <remarks>
     /// <para>
     /// This is a per-deployment administrator choice, surfaced through
-    /// <see cref="Configuration.Implementations.WikiConfigurationObject.DrawioEditorSourceMode"/>.
+    /// <see cref="Configuration.Implementations.WikiConfigurationsGroup.DrawioEditorSourceMode"/>.
     /// The distinction matters for governance: the <see cref="Remote"/> editor
     /// loads the editing application from a hosted origin (no local diagram-app
     /// hosting required), which is the shipped default because the sensitivity is
