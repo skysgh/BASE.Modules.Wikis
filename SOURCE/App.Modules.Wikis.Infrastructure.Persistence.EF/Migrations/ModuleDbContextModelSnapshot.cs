@@ -35,26 +35,26 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(4)
+                        .HasColumnOrder(5)
                         .HasComment("Gets or sets the principal id who created the record.");
 
                     b.Property<DateTimeOffset>("CreatedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(3)
+                        .HasColumnOrder(4)
                         .HasComment("Gets or sets the UTC DateTime created on.");
 
                     b.Property<string>("Description")
                         .HasMaxLength(4000)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(4000)")
-                        .HasColumnOrder(11)
+                        .HasColumnOrder(12)
                         .HasComment("The textual Description.");
 
                     b.Property<bool>("Enabled")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
                         .HasDefaultValue(true)
-                        .HasColumnOrder(12)
+                        .HasColumnOrder(13)
                         .HasComment("Get/Set whether the entity is enabled or not.");
 
                     b.Property<string>("Key")
@@ -62,7 +62,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(512)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(512)")
-                        .HasColumnOrder(9)
+                        .HasColumnOrder(10)
                         .HasComment("Get/Set the list item's unique key.");
 
                     b.Property<string>("LastModifiedByPrincipalId")
@@ -70,34 +70,39 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(6)
+                        .HasColumnOrder(7)
                         .HasComment("Gets or sets the principal id who last modified the record.");
 
                     b.Property<DateTimeOffset>("LastModifiedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(5)
+                        .HasColumnOrder(6)
                         .HasComment("Gets or sets the UTC DateTime when the record was last modified.");
 
                     b.Property<Guid?>("OwnerWorkspaceId")
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnOrder(13)
+                        .HasColumnOrder(14)
                         .HasComment("Opaque identifier for the related Owner Workspace aggregate.");
+
+                    b.Property<int>("RecordMutability")
+                        .HasColumnType("int")
+                        .HasColumnOrder(2)
+                        .HasComment("Who/what can mutate/change the record.");
 
                     b.Property<int>("RecordState")
                         .HasColumnType("int")
-                        .HasColumnOrder(2)
+                        .HasColumnOrder(3)
                         .HasComment("The state of the Record in terms of persistence.");
 
                     b.Property<string>("StateChangedByPrincipalId")
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(8)
+                        .HasColumnOrder(9)
                         .HasComment("Gets or sets the principal id who changed the state (nullable).");
 
                     b.Property<DateTimeOffset?>("StateChangedOnDateTimeUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(7)
+                        .HasColumnOrder(8)
                         .HasComment("Gets or sets the date when record state changed (nullable for soft delete).");
 
                     b.Property<DateTime>("SysEndTime")
@@ -125,7 +130,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(128)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(128)")
-                        .HasColumnOrder(10)
+                        .HasColumnOrder(11)
                         .HasComment("The (display) title.");
 
                     b.HasKey("Id");
@@ -174,6 +179,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                             Key = "commons",
                             LastModifiedByPrincipalId = "SYSTEM",
                             LastModifiedOnUtc = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            RecordMutability = 5,
                             RecordState = 4,
                             Title = "Commons"
                         },
@@ -187,6 +193,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                             Key = "developers",
                             LastModifiedByPrincipalId = "SYSTEM",
                             LastModifiedOnUtc = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            RecordMutability = 5,
                             RecordState = 4,
                             Title = "Developers"
                         },
@@ -200,6 +207,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                             Key = "intranet",
                             LastModifiedByPrincipalId = "SYSTEM",
                             LastModifiedOnUtc = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            RecordMutability = 5,
                             RecordState = 4,
                             Title = "Intranet"
                         },
@@ -213,6 +221,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                             Key = "repo1",
                             LastModifiedByPrincipalId = "SYSTEM",
                             LastModifiedOnUtc = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            RecordMutability = 5,
                             RecordState = 4,
                             Title = "Repository 1"
                         },
@@ -226,6 +235,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                             Key = "resources",
                             LastModifiedByPrincipalId = "SYSTEM",
                             LastModifiedOnUtc = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            RecordMutability = 5,
                             RecordState = 4,
                             Title = "Resources"
                         },
@@ -239,6 +249,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                             Key = "settings",
                             LastModifiedByPrincipalId = "SYSTEM",
                             LastModifiedOnUtc = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            RecordMutability = 5,
                             RecordState = 4,
                             Title = "Settings"
                         });
@@ -256,12 +267,12 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(4)
+                        .HasColumnOrder(5)
                         .HasComment("Gets or sets the principal id who created the record.");
 
                     b.Property<DateTimeOffset>("CreatedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(3)
+                        .HasColumnOrder(4)
                         .HasComment("Gets or sets the UTC DateTime created on.");
 
                     b.Property<string>("LastModifiedByPrincipalId")
@@ -269,12 +280,12 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(6)
+                        .HasColumnOrder(7)
                         .HasComment("Gets or sets the principal id who last modified the record.");
 
                     b.Property<DateTimeOffset>("LastModifiedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(5)
+                        .HasColumnOrder(6)
                         .HasComment("Gets or sets the UTC DateTime when the record was last modified.");
 
                     b.Property<string>("PermissionKey")
@@ -282,34 +293,39 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(256)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(256)")
-                        .HasColumnOrder(11)
+                        .HasColumnOrder(12)
                         .HasComment("The permission key granted, e.g. Wiki:Read or WikiPage:Write, composed from permission constants rather than a magic string at the call site.");
 
                     b.Property<Guid>("PrincipalId")
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnOrder(9)
+                        .HasColumnOrder(10)
                         .HasComment("The identifier of the principal the grant is issued to. Interpreted together with .");
 
                     b.Property<int>("PrincipalType")
                         .HasColumnType("int")
-                        .HasColumnOrder(10)
+                        .HasColumnOrder(11)
                         .HasComment("The kind of principal (User, Group, Workspace, or Everyone), stored as the integer of the shared PrincipalType contract to avoid a hard enum dependency leaking into this Shared model.");
+
+                    b.Property<int>("RecordMutability")
+                        .HasColumnType("int")
+                        .HasColumnOrder(2)
+                        .HasComment("Who/what can mutate/change the record.");
 
                     b.Property<int>("RecordState")
                         .HasColumnType("int")
-                        .HasColumnOrder(2)
+                        .HasColumnOrder(3)
                         .HasComment("The state of the Record in terms of persistence.");
 
                     b.Property<string>("StateChangedByPrincipalId")
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(8)
+                        .HasColumnOrder(9)
                         .HasComment("Gets or sets the principal id who changed the state (nullable).");
 
                     b.Property<DateTimeOffset?>("StateChangedOnDateTimeUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(7)
+                        .HasColumnOrder(8)
                         .HasComment("Gets or sets the date when record state changed (nullable for soft delete).");
 
                     b.Property<DateTime>("SysEndTime")
@@ -334,12 +350,12 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
 
                     b.Property<Guid?>("WikiFK")
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnOrder(12)
+                        .HasColumnOrder(13)
                         .HasComment("FK to the root this grant applies to, when the grant is wiki-wide. null when the grant is page-scoped.");
 
                     b.Property<Guid?>("WikiPageFK")
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnOrder(13)
+                        .HasColumnOrder(14)
                         .HasComment("FK to the this grant applies to, when the grant is page-scoped. null when the grant is wiki-wide.");
 
                     b.HasKey("Id");
@@ -386,7 +402,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
 
                     b.Property<Guid>("BlobId")
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnOrder(11)
+                        .HasColumnOrder(12)
                         .HasComment("Identifier of the immutable object-store blob holding the media bytes.");
 
                     b.Property<string>("ContentHash")
@@ -394,7 +410,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(256)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(256)")
-                        .HasColumnOrder(13)
+                        .HasColumnOrder(14)
                         .HasComment("The content hash of the media blob, used for drift detection and to support re-verification of baked endorsement badges (ADR-018M).");
 
                     b.Property<string>("CreatedByPrincipalId")
@@ -402,19 +418,19 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(4)
+                        .HasColumnOrder(5)
                         .HasComment("Gets or sets the principal id who created the record.");
 
                     b.Property<DateTimeOffset>("CreatedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(3)
+                        .HasColumnOrder(4)
                         .HasComment("Gets or sets the UTC DateTime created on.");
 
                     b.Property<string>("Description")
                         .HasMaxLength(4000)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(4000)")
-                        .HasColumnOrder(10)
+                        .HasColumnOrder(11)
                         .HasComment("The textual Description.");
 
                     b.Property<string>("LastModifiedByPrincipalId")
@@ -422,12 +438,12 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(6)
+                        .HasColumnOrder(7)
                         .HasComment("Gets or sets the principal id who last modified the record.");
 
                     b.Property<DateTimeOffset>("LastModifiedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(5)
+                        .HasColumnOrder(6)
                         .HasComment("Gets or sets the UTC DateTime when the record was last modified.");
 
                     b.Property<string>("MediaType")
@@ -435,29 +451,34 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(256)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(256)")
-                        .HasColumnOrder(12)
+                        .HasColumnOrder(13)
                         .HasComment("The IANA media (MIME) type of the blob, e.g. image/png or image/svg+xml.");
+
+                    b.Property<int>("RecordMutability")
+                        .HasColumnType("int")
+                        .HasColumnOrder(2)
+                        .HasComment("Who/what can mutate/change the record.");
 
                     b.Property<int>("RecordState")
                         .HasColumnType("int")
-                        .HasColumnOrder(2)
+                        .HasColumnOrder(3)
                         .HasComment("The state of the Record in terms of persistence.");
 
                     b.Property<Guid?>("SourceMediaFK")
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnOrder(14)
+                        .HasColumnOrder(15)
                         .HasComment("Optional self-referential FK to the source media artifact this row was rendered from, used for the draw.io two-artifact pair (ADR-018, §10 of the body-storage implementation note). On a render artifact (e.g. a flattened image/svg+xml, see ) this points at the editable source artifact (e.g. the application/vnd.jgraph.mxfile, see ) the editor reopens for edit. On a source artifact (or any plain media) this is null. Navigable, so the suffix is FK, not Id. Keeping both artifacts as rows preserves a single ACL surface, a single immutable-blob lifecycle, and a single storage path derivation for the diagram pair.");
 
                     b.Property<string>("StateChangedByPrincipalId")
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(8)
+                        .HasColumnOrder(9)
                         .HasComment("Gets or sets the principal id who changed the state (nullable).");
 
                     b.Property<DateTimeOffset?>("StateChangedOnDateTimeUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(7)
+                        .HasColumnOrder(8)
                         .HasComment("Gets or sets the date when record state changed (nullable for soft delete).");
 
                     b.Property<DateTime>("SysEndTime")
@@ -485,7 +506,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(128)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(128)")
-                        .HasColumnOrder(9)
+                        .HasColumnOrder(10)
                         .HasComment("The (display) title.");
 
                     b.Property<Guid>("WikiPageFK")
@@ -536,12 +557,12 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(256)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(256)")
-                        .HasColumnOrder(11)
+                        .HasColumnOrder(12)
                         .HasComment("Logical page-vicinity media name (for example, media:hero.png) used as the bounded background asset reference.");
 
                     b.Property<int>("ContrastMode")
                         .HasColumnType("int")
-                        .HasColumnOrder(13)
+                        .HasColumnOrder(14)
                         .HasComment("Bounded text contrast mode controlling the foreground treatment over the background image.");
 
                     b.Property<string>("CreatedByPrincipalId")
@@ -549,12 +570,12 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(4)
+                        .HasColumnOrder(5)
                         .HasComment("Gets or sets the principal id who created the record.");
 
                     b.Property<DateTimeOffset>("CreatedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(3)
+                        .HasColumnOrder(4)
                         .HasComment("Gets or sets the UTC DateTime created on.");
 
                     b.Property<string>("LastModifiedByPrincipalId")
@@ -562,41 +583,46 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(6)
+                        .HasColumnOrder(7)
                         .HasComment("Gets or sets the principal id who last modified the record.");
 
                     b.Property<DateTimeOffset>("LastModifiedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(5)
+                        .HasColumnOrder(6)
                         .HasComment("Gets or sets the UTC DateTime when the record was last modified.");
 
                     b.Property<int>("OverlayOpacityMode")
                         .HasColumnType("int")
-                        .HasColumnOrder(12)
+                        .HasColumnOrder(13)
                         .HasComment("Bounded overlay opacity mode controlling how strongly the background image is muted behind foreground content.");
+
+                    b.Property<int>("RecordMutability")
+                        .HasColumnType("int")
+                        .HasColumnOrder(2)
+                        .HasComment("Who/what can mutate/change the record.");
 
                     b.Property<int>("RecordState")
                         .HasColumnType("int")
-                        .HasColumnOrder(2)
+                        .HasColumnOrder(3)
                         .HasComment("The state of the Record in terms of persistence.");
 
                     b.Property<string>("SectionKey")
                         .HasMaxLength(256)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(256)")
-                        .HasColumnOrder(10)
+                        .HasColumnOrder(11)
                         .HasComment("Stable section key (markdown heading slug / rendered heading id) this style applies to. Null or empty means the style decorates the whole page wrapper rather than one specific section.");
 
                     b.Property<string>("StateChangedByPrincipalId")
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(8)
+                        .HasColumnOrder(9)
                         .HasComment("Gets or sets the principal id who changed the state (nullable).");
 
                     b.Property<DateTimeOffset?>("StateChangedOnDateTimeUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(7)
+                        .HasColumnOrder(8)
                         .HasComment("Gets or sets the date when record state changed (nullable for soft delete).");
 
                     b.Property<DateTime>("SysEndTime")
@@ -621,7 +647,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
 
                     b.Property<Guid>("WikiPageFK")
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnOrder(14)
+                        .HasColumnOrder(15)
                         .HasComment("FK to the owning whose rendered output this style decorates.");
 
                     b.HasKey("Id");
@@ -669,31 +695,31 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(4)
+                        .HasColumnOrder(5)
                         .HasComment("Gets or sets the principal id who created the record.");
 
                     b.Property<DateTimeOffset>("CreatedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(3)
+                        .HasColumnOrder(4)
                         .HasComment("Gets or sets the UTC DateTime created on.");
 
                     b.Property<Guid?>("CurrentVersionId")
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnOrder(15)
+                        .HasColumnOrder(16)
                         .HasComment("Opaque identifier for the related Current Version aggregate.");
 
                     b.Property<string>("Description")
                         .HasMaxLength(4000)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(4000)")
-                        .HasColumnOrder(10)
+                        .HasColumnOrder(11)
                         .HasComment("The textual Description.");
 
                     b.Property<bool>("Enabled")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
                         .HasDefaultValue(true)
-                        .HasColumnOrder(11)
+                        .HasColumnOrder(12)
                         .HasComment("Get/Set whether the entity is enabled or not.");
 
                     b.Property<string>("LastModifiedByPrincipalId")
@@ -701,12 +727,12 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(6)
+                        .HasColumnOrder(7)
                         .HasComment("Gets or sets the principal id who last modified the record.");
 
                     b.Property<DateTimeOffset>("LastModifiedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(5)
+                        .HasColumnOrder(6)
                         .HasComment("Gets or sets the UTC DateTime when the record was last modified.");
 
                     b.Property<Guid?>("ParentWikiPageFK")
@@ -718,12 +744,17 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(256)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(256)")
-                        .HasColumnOrder(13)
+                        .HasColumnOrder(14)
                         .HasComment("The canonical, full namespace path of this page within its (e.g. engineering/onboarding/setup), unique within the wiki root. This is the single source of truth for addressing (DokuWiki-style): the prefix up to the last / is the \"namespace\" and the final segment is the leaf. There is no separate namespace entity. is merely the derived last segment of this path. Path is canonical and may itself be non-URL-safe; the render layer is responsible for URL-mangling it for safe links and copy. Full-text/prefix search runs against this field.");
+
+                    b.Property<int>("RecordMutability")
+                        .HasColumnType("int")
+                        .HasColumnOrder(2)
+                        .HasComment("Who/what can mutate/change the record.");
 
                     b.Property<int>("RecordState")
                         .HasColumnType("int")
-                        .HasColumnOrder(2)
+                        .HasColumnOrder(3)
                         .HasComment("The state of the Record in terms of persistence.");
 
                     b.Property<string>("Slug")
@@ -731,19 +762,19 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(256)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(256)")
-                        .HasColumnOrder(14)
+                        .HasColumnOrder(15)
                         .HasComment("The derived last segment (leaf) of , unique within its . Retained for routing and wiki:{key}:{slug} cross-links; it is computed from and is not an independent authority.");
 
                     b.Property<string>("StateChangedByPrincipalId")
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(8)
+                        .HasColumnOrder(9)
                         .HasComment("Gets or sets the principal id who changed the state (nullable).");
 
                     b.Property<DateTimeOffset?>("StateChangedOnDateTimeUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(7)
+                        .HasColumnOrder(8)
                         .HasComment("Gets or sets the date when record state changed (nullable for soft delete).");
 
                     b.Property<DateTime>("SysEndTime")
@@ -771,12 +802,12 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(128)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(128)")
-                        .HasColumnOrder(9)
+                        .HasColumnOrder(10)
                         .HasComment("The (display) title.");
 
                     b.Property<Guid>("WikiFK")
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnOrder(12)
+                        .HasColumnOrder(13)
                         .HasComment("FK to the owning root. Navigable, so the suffix is FK, not Id.");
 
                     b.HasKey("Id");
@@ -832,7 +863,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
 
                     b.Property<Guid>("BodyBlobId")
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnOrder(11)
+                        .HasColumnOrder(12)
                         .HasComment("The sink-agnostic body locator for this version's raw body bytes (ADR-018N §2.6). Its concrete meaning depends on the active body sink: the PK of the WikiPageVersionBody satellite row (Database sink), the object-store blob id (ObjectStore sink), or a deterministic handle from which the content-repo file path is derived (FileSystem sink). Replacing content means a new locator on a new version row, never a mutation of an existing one.");
 
                     b.Property<string>("ContentFormatKey")
@@ -840,7 +871,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(256)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(256)")
-                        .HasColumnOrder(13)
+                        .HasColumnOrder(14)
                         .HasComment("The declared content format of the body (e.g. markdown), per the ADR-018E content-format DSL. Stored as a key so the parser-selection seam can resolve the right parser without a hard enum dependency at this layer.");
 
                     b.Property<string>("ContentHash")
@@ -848,7 +879,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(256)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(256)")
-                        .HasColumnOrder(12)
+                        .HasColumnOrder(13)
                         .HasComment("The content hash of the body. Computed identically across every body sink so a mirrored copy can be verified equal; used for staleness/drift detection and as the subject a verifiable endorsement (ADR-018M) is pinned to.");
 
                     b.Property<string>("CreatedByPrincipalId")
@@ -856,12 +887,12 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(4)
+                        .HasColumnOrder(5)
                         .HasComment("Gets or sets the principal id who created the record.");
 
                     b.Property<DateTimeOffset>("CreatedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(3)
+                        .HasColumnOrder(4)
                         .HasComment("Gets or sets the UTC DateTime created on.");
 
                     b.Property<string>("LastModifiedByPrincipalId")
@@ -869,29 +900,34 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(6)
+                        .HasColumnOrder(7)
                         .HasComment("Gets or sets the principal id who last modified the record.");
 
                     b.Property<DateTimeOffset>("LastModifiedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(5)
+                        .HasColumnOrder(6)
                         .HasComment("Gets or sets the UTC DateTime when the record was last modified.");
+
+                    b.Property<int>("RecordMutability")
+                        .HasColumnType("int")
+                        .HasColumnOrder(2)
+                        .HasComment("Who/what can mutate/change the record.");
 
                     b.Property<int>("RecordState")
                         .HasColumnType("int")
-                        .HasColumnOrder(2)
+                        .HasColumnOrder(3)
                         .HasComment("The state of the Record in terms of persistence.");
 
                     b.Property<string>("StateChangedByPrincipalId")
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(8)
+                        .HasColumnOrder(9)
                         .HasComment("Gets or sets the principal id who changed the state (nullable).");
 
                     b.Property<DateTimeOffset?>("StateChangedOnDateTimeUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(7)
+                        .HasColumnOrder(8)
                         .HasComment("Gets or sets the date when record state changed (nullable for soft delete).");
 
                     b.Property<DateTime>("SysEndTime")
@@ -916,12 +952,12 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
 
                     b.Property<int>("VersionNumber")
                         .HasColumnType("int")
-                        .HasColumnOrder(10)
+                        .HasColumnOrder(11)
                         .HasComment("Monotonic version number within the page (1-based). Combined with it uniquely identifies a revision.");
 
                     b.Property<Guid>("WikiPageFK")
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnOrder(9)
+                        .HasColumnOrder(10)
                         .HasComment("FK to the owning . Navigable, so the suffix is FK, not Id.");
 
                     b.HasKey("Id");
@@ -965,7 +1001,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .IsRequired()
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(max)")
-                        .HasColumnOrder(10)
+                        .HasColumnOrder(11)
                         .HasComment("The raw text body of the version, in the format declared by the version's ContentFormatKey (ADR-018E). Stored as unbounded Unicode text so it is full-text indexable in place.");
 
                     b.Property<string>("CreatedByPrincipalId")
@@ -973,12 +1009,12 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(4)
+                        .HasColumnOrder(5)
                         .HasComment("Gets or sets the principal id who created the record.");
 
                     b.Property<DateTimeOffset>("CreatedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(3)
+                        .HasColumnOrder(4)
                         .HasComment("Gets or sets the UTC DateTime created on.");
 
                     b.Property<string>("LastModifiedByPrincipalId")
@@ -986,29 +1022,34 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(6)
+                        .HasColumnOrder(7)
                         .HasComment("Gets or sets the principal id who last modified the record.");
 
                     b.Property<DateTimeOffset>("LastModifiedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(5)
+                        .HasColumnOrder(6)
                         .HasComment("Gets or sets the UTC DateTime when the record was last modified.");
+
+                    b.Property<int>("RecordMutability")
+                        .HasColumnType("int")
+                        .HasColumnOrder(2)
+                        .HasComment("Who/what can mutate/change the record.");
 
                     b.Property<int>("RecordState")
                         .HasColumnType("int")
-                        .HasColumnOrder(2)
+                        .HasColumnOrder(3)
                         .HasComment("The state of the Record in terms of persistence.");
 
                     b.Property<string>("StateChangedByPrincipalId")
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(8)
+                        .HasColumnOrder(9)
                         .HasComment("Gets or sets the principal id who changed the state (nullable).");
 
                     b.Property<DateTimeOffset?>("StateChangedOnDateTimeUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(7)
+                        .HasColumnOrder(8)
                         .HasComment("Gets or sets the date when record state changed (nullable for soft delete).");
 
                     b.Property<DateTime>("SysEndTime")
@@ -1033,7 +1074,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
 
                     b.Property<Guid>("WikiPageVersionFK")
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnOrder(9)
+                        .HasColumnOrder(10)
                         .HasComment("FK to the owning (1:1). Under the Database sink this also equals the version's body locator (BodyBlobId), so the body can be fetched directly from the version's stored locator without a second lookup key. Navigable, so the suffix is FK, not Id.");
 
                     b.HasKey("Id");
@@ -1078,7 +1119,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(256)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(256)")
-                        .HasColumnOrder(13)
+                        .HasColumnOrder(14)
                         .HasComment("The declared content format the template scaffolds in (per the ADR-018E content-format DSL, e.g. markdown). New pages created from this template start in this format so the editor emits a declared format from the outset.");
 
                     b.Property<string>("CreatedByPrincipalId")
@@ -1086,26 +1127,26 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(4)
+                        .HasColumnOrder(5)
                         .HasComment("Gets or sets the principal id who created the record.");
 
                     b.Property<DateTimeOffset>("CreatedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(3)
+                        .HasColumnOrder(4)
                         .HasComment("Gets or sets the UTC DateTime created on.");
 
                     b.Property<string>("Description")
                         .HasMaxLength(4000)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(4000)")
-                        .HasColumnOrder(11)
+                        .HasColumnOrder(12)
                         .HasComment("The textual Description.");
 
                     b.Property<bool>("Enabled")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
                         .HasDefaultValue(true)
-                        .HasColumnOrder(12)
+                        .HasColumnOrder(13)
                         .HasComment("Get/Set whether the entity is enabled or not.");
 
                     b.Property<string>("Key")
@@ -1113,7 +1154,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(512)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(512)")
-                        .HasColumnOrder(9)
+                        .HasColumnOrder(10)
                         .HasComment("Get/Set the list item's unique key.");
 
                     b.Property<string>("LastModifiedByPrincipalId")
@@ -1121,29 +1162,34 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(6)
+                        .HasColumnOrder(7)
                         .HasComment("Gets or sets the principal id who last modified the record.");
 
                     b.Property<DateTimeOffset>("LastModifiedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(5)
+                        .HasColumnOrder(6)
                         .HasComment("Gets or sets the UTC DateTime when the record was last modified.");
+
+                    b.Property<int>("RecordMutability")
+                        .HasColumnType("int")
+                        .HasColumnOrder(2)
+                        .HasComment("Who/what can mutate/change the record.");
 
                     b.Property<int>("RecordState")
                         .HasColumnType("int")
-                        .HasColumnOrder(2)
+                        .HasColumnOrder(3)
                         .HasComment("The state of the Record in terms of persistence.");
 
                     b.Property<string>("StateChangedByPrincipalId")
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(8)
+                        .HasColumnOrder(9)
                         .HasComment("Gets or sets the principal id who changed the state (nullable).");
 
                     b.Property<DateTimeOffset?>("StateChangedOnDateTimeUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(7)
+                        .HasColumnOrder(8)
                         .HasComment("Gets or sets the date when record state changed (nullable for soft delete).");
 
                     b.Property<DateTime>("SysEndTime")
@@ -1171,12 +1217,12 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(128)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(128)")
-                        .HasColumnOrder(10)
+                        .HasColumnOrder(11)
                         .HasComment("The (display) title.");
 
                     b.Property<Guid>("WikiFK")
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnOrder(14)
+                        .HasColumnOrder(15)
                         .HasComment("FK to the owning root the template belongs to. Navigable, so the suffix is FK, not Id.");
 
                     b.HasKey("Id");
@@ -1231,19 +1277,19 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(4)
+                        .HasColumnOrder(5)
                         .HasComment("Gets or sets the principal id who created the record.");
 
                     b.Property<DateTimeOffset>("CreatedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(3)
+                        .HasColumnOrder(4)
                         .HasComment("Gets or sets the UTC DateTime created on.");
 
                     b.Property<bool>("Enabled")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
                         .HasDefaultValue(true)
-                        .HasColumnOrder(9)
+                        .HasColumnOrder(10)
                         .HasComment("Get/Set whether the entity is enabled or not.");
 
                     b.Property<string>("LastModifiedByPrincipalId")
@@ -1251,48 +1297,53 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(6)
+                        .HasColumnOrder(7)
                         .HasComment("Gets or sets the principal id who last modified the record.");
 
                     b.Property<DateTimeOffset>("LastModifiedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(5)
+                        .HasColumnOrder(6)
                         .HasComment("Gets or sets the UTC DateTime when the record was last modified.");
 
                     b.Property<int>("PrecedenceOrder")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasDefaultValue(0)
-                        .HasColumnOrder(10)
+                        .HasColumnOrder(11)
                         .HasComment("The deterministic evaluation order for this entity. Lower values are evaluated first. Must be unique within the evaluation context to avoid ambiguous resolution.");
+
+                    b.Property<int>("RecordMutability")
+                        .HasColumnType("int")
+                        .HasColumnOrder(2)
+                        .HasComment("Who/what can mutate/change the record.");
 
                     b.Property<int>("RecordState")
                         .HasColumnType("int")
-                        .HasColumnOrder(2)
+                        .HasColumnOrder(3)
                         .HasComment("The state of the Record in terms of persistence.");
 
                     b.Property<string>("ScopeSlugPrefix")
                         .HasMaxLength(256)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(256)")
-                        .HasColumnOrder(13)
+                        .HasColumnOrder(14)
                         .HasComment("Optional slug prefix this binding scopes to (e.g. how-to/). Empty when the binding scopes by , or to bind the whole wiki.");
 
                     b.Property<Guid?>("ScopeWikiPageFK")
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnOrder(14)
+                        .HasColumnOrder(15)
                         .HasComment("Optional FK to a whose subtree this binding scopes to. null means the binding scopes by instead.");
 
                     b.Property<string>("StateChangedByPrincipalId")
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(8)
+                        .HasColumnOrder(9)
                         .HasComment("Gets or sets the principal id who changed the state (nullable).");
 
                     b.Property<DateTimeOffset?>("StateChangedOnDateTimeUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(7)
+                        .HasColumnOrder(8)
                         .HasComment("Gets or sets the date when record state changed (nullable for soft delete).");
 
                     b.Property<DateTime>("SysEndTime")
@@ -1317,12 +1368,12 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
 
                     b.Property<Guid>("WikiId")
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnOrder(12)
+                        .HasColumnOrder(13)
                         .HasComment("Id of the owning root the binding lives in. Deliberately a non-navigable aggregate id (no Wiki navigation): the binding already cascades from its (which is itself owned by the wiki), so adding a second direct Wiki -> Binding cascade would create multiple cascade paths that SQL Server rejects. This scalar is kept purely as a denormalised scope/query key, mirroring the WikiPage.CurrentVersionId \"plain id to avoid a cycle\" precedent.");
 
                     b.Property<Guid>("WikiTemplateFK")
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnOrder(11)
+                        .HasColumnOrder(12)
                         .HasComment("FK to the being bound. Navigable, so the suffix is FK, not Id.");
 
                     b.HasKey("Id");
@@ -1378,24 +1429,24 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(4)
+                        .HasColumnOrder(5)
                         .HasComment("Gets or sets the principal id who created the record.");
 
                     b.Property<DateTimeOffset>("CreatedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(3)
+                        .HasColumnOrder(4)
                         .HasComment("Gets or sets the UTC DateTime created on.");
 
                     b.Property<string>("Description")
                         .HasMaxLength(4000)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(4000)")
-                        .HasColumnOrder(11)
+                        .HasColumnOrder(12)
                         .HasComment("The textual Description.");
 
                     b.Property<bool>("IsRequired")
                         .HasColumnType("bit")
-                        .HasColumnOrder(14)
+                        .HasColumnOrder(15)
                         .HasComment("Whether the structural lint treats this section as required. When true, a page missing this section's heading raises an advisory lint finding (advisory-by-default — it never blocks saving).");
 
                     b.Property<string>("Key")
@@ -1403,7 +1454,7 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(512)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(512)")
-                        .HasColumnOrder(9)
+                        .HasColumnOrder(10)
                         .HasComment("Get/Set the list item's unique key.");
 
                     b.Property<string>("LastModifiedByPrincipalId")
@@ -1411,43 +1462,48 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(6)
+                        .HasColumnOrder(7)
                         .HasComment("Gets or sets the principal id who last modified the record.");
 
                     b.Property<DateTimeOffset>("LastModifiedOnUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(5)
+                        .HasColumnOrder(6)
                         .HasComment("Gets or sets the UTC DateTime when the record was last modified.");
 
                     b.Property<string>("PlaceholderBody")
                         .HasMaxLength(256)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(256)")
-                        .HasColumnOrder(15)
+                        .HasColumnOrder(16)
                         .HasComment("Optional placeholder/guidance prose emitted under the heading when a page is scaffolded from the template. Plain authoring text in the template's declared content format; never executable.");
 
                     b.Property<int>("PrecedenceOrder")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasDefaultValue(0)
-                        .HasColumnOrder(12)
+                        .HasColumnOrder(13)
                         .HasComment("The deterministic evaluation order for this entity. Lower values are evaluated first. Must be unique within the evaluation context to avoid ambiguous resolution.");
+
+                    b.Property<int>("RecordMutability")
+                        .HasColumnType("int")
+                        .HasColumnOrder(2)
+                        .HasComment("Who/what can mutate/change the record.");
 
                     b.Property<int>("RecordState")
                         .HasColumnType("int")
-                        .HasColumnOrder(2)
+                        .HasColumnOrder(3)
                         .HasComment("The state of the Record in terms of persistence.");
 
                     b.Property<string>("StateChangedByPrincipalId")
                         .HasMaxLength(36)
                         .IsUnicode(false)
                         .HasColumnType("varchar(36)")
-                        .HasColumnOrder(8)
+                        .HasColumnOrder(9)
                         .HasComment("Gets or sets the principal id who changed the state (nullable).");
 
                     b.Property<DateTimeOffset?>("StateChangedOnDateTimeUtc")
                         .HasColumnType("datetimeoffset")
-                        .HasColumnOrder(7)
+                        .HasColumnOrder(8)
                         .HasComment("Gets or sets the date when record state changed (nullable for soft delete).");
 
                     b.Property<DateTime>("SysEndTime")
@@ -1475,12 +1531,12 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                         .HasMaxLength(128)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(128)")
-                        .HasColumnOrder(10)
+                        .HasColumnOrder(11)
                         .HasComment("The (display) title.");
 
                     b.Property<Guid>("WikiTemplateFK")
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnOrder(13)
+                        .HasColumnOrder(14)
                         .HasComment("FK to the owning . Navigable, so the suffix is FK, not Id.");
 
                     b.HasKey("Id");
