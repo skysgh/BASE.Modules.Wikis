@@ -9,12 +9,12 @@ namespace App.Modules.Wikis.AppEntry
     /// <summary>
     /// Module assembly initialiser for the Wikis logical module.
     /// </summary>
-        /// <remarks>
-        /// This hook exists to show that modules can participate in the startup lifecycle before and after
-        /// the root service provider is built. It should remain the exception, not the normal registration path.
-        /// Reflection-based service discovery is the default and preferred approach, including for
-        /// this module's section-bound configuration objects.
-        /// </remarks>
+    /// <remarks>
+    /// This hook exists to show that modules can participate in the startup lifecycle before and after
+    /// the root service provider is built. It should remain the exception, not the normal registration path.
+    /// Reflection-based service discovery is the default and preferred approach, including for
+    /// this module's section-bound configuration objects.
+    /// </remarks>
     public class ModuleAssemblyInitialiser : ModuleAssemblyInitialiserBase
     {
         /// <summary>

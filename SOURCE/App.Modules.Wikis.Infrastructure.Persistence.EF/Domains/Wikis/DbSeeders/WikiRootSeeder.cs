@@ -5,7 +5,7 @@ using App.Modules.Wikis.Domain.Domains.Wikis.Constants;
 using App.Modules.Wikis.Domain.Domains.Wikis.Entities.Implementations;
 using Microsoft.EntityFrameworkCore;
 
-namespace App.Modules.Wikis.Infrastructure.Domains.Wikis.Seeding
+namespace App.Modules.Wikis.Infrastructure.Domains.Wikis.DbSeeders
 {
     /// <summary>
     /// Seeds the platform's shipped <see cref="Wiki"/> roots from the closed,
