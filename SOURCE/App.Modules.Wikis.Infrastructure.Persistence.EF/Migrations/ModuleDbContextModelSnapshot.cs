@@ -287,92 +287,6 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                                     .HasPeriodEnd("SysEndTime")
                                     .HasColumnName("SysEndTime");
                             }));
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("6f61873b-7862-dd7c-ee16-0da2e9700172"),
-                            CreatedByPrincipalId = "SYSTEM",
-                            CreatedOnUtc = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Description = "Shared, cross-cutting knowledge common to everyone.",
-                            Enabled = true,
-                            Key = "commons",
-                            LastModifiedByPrincipalId = "SYSTEM",
-                            LastModifiedOnUtc = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            RecordMutability = 5,
-                            RecordState = 4,
-                            Title = "Commons"
-                        },
-                        new
-                        {
-                            Id = new Guid("459b165f-0a68-e67f-37cb-0b8720e28494"),
-                            CreatedByPrincipalId = "SYSTEM",
-                            CreatedOnUtc = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Description = "Developer documentation, spikes, and engineering notes.",
-                            Enabled = true,
-                            Key = "developers",
-                            LastModifiedByPrincipalId = "SYSTEM",
-                            LastModifiedOnUtc = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            RecordMutability = 5,
-                            RecordState = 4,
-                            Title = "Developers"
-                        },
-                        new
-                        {
-                            Id = new Guid("46d654b0-5a0b-45d4-6e20-3cc93ea72d2d"),
-                            CreatedByPrincipalId = "SYSTEM",
-                            CreatedOnUtc = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Description = "Internal, organisation-facing wiki space.",
-                            Enabled = true,
-                            Key = "intranet",
-                            LastModifiedByPrincipalId = "SYSTEM",
-                            LastModifiedOnUtc = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            RecordMutability = 5,
-                            RecordState = 4,
-                            Title = "Intranet"
-                        },
-                        new
-                        {
-                            Id = new Guid("c88f756c-e1b6-2d6a-5ed3-61c4964642bd"),
-                            CreatedByPrincipalId = "SYSTEM",
-                            CreatedOnUtc = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Description = "The default wiki document store.",
-                            Enabled = true,
-                            Key = "repo1",
-                            LastModifiedByPrincipalId = "SYSTEM",
-                            LastModifiedOnUtc = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            RecordMutability = 5,
-                            RecordState = 4,
-                            Title = "Repository 1"
-                        },
-                        new
-                        {
-                            Id = new Guid("07db6a3f-bde1-d772-d162-36a69635611e"),
-                            CreatedByPrincipalId = "SYSTEM",
-                            CreatedOnUtc = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Description = "Reference material and resource documentation.",
-                            Enabled = true,
-                            Key = "resources",
-                            LastModifiedByPrincipalId = "SYSTEM",
-                            LastModifiedOnUtc = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            RecordMutability = 5,
-                            RecordState = 4,
-                            Title = "Resources"
-                        },
-                        new
-                        {
-                            Id = new Guid("7eee4e19-a93e-6eeb-71d6-79876fe9b55c"),
-                            CreatedByPrincipalId = "SYSTEM",
-                            CreatedOnUtc = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Description = "Configuration and administration guidance.",
-                            Enabled = true,
-                            Key = "settings",
-                            LastModifiedByPrincipalId = "SYSTEM",
-                            LastModifiedOnUtc = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            RecordMutability = 5,
-                            RecordState = 4,
-                            Title = "Settings"
-                        });
                 });
 
             modelBuilder.Entity("App.Modules.Wikis.Domain.Domains.Wikis.Entities.Implementations.WikiAcl", b =>
@@ -1709,7 +1623,6 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                                 .HasPrecision(18, 4)
                                 .HasColumnType("decimal(18,4)")
                                 .HasColumnName("IntrinsicHeight")
-                                .HasColumnOrder(1)
                                 .HasComment("Intrinsic height in .");
 
                             b1.Property<DateTime>("SysEndTime")
@@ -1727,14 +1640,12 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                             b1.Property<int>("Unit")
                                 .HasColumnType("int")
                                 .HasColumnName("IntrinsicDimensionUnit")
-                                .HasColumnOrder(2)
                                 .HasComment("Unit shared by both axes.");
 
                             b1.Property<decimal>("Width")
                                 .HasPrecision(18, 4)
                                 .HasColumnType("decimal(18,4)")
                                 .HasColumnName("IntrinsicWidth")
-                                .HasColumnOrder(0)
                                 .HasComment("Intrinsic width in .");
 
                             b1.HasKey("MediaContentId");
