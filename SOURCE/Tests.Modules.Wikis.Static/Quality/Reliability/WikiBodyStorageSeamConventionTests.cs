@@ -1,4 +1,5 @@
 using System.Reflection;
+using App.Modules.Wikis.Domain.Domains.Wikis.Configuration.Implementations;
 using App.Modules.Wikis.Domain.Domains.Wikis.Enums;
 using App.Modules.Wikis.Domain.Domains.Wikis.Services.BodyStorage;
 using Tests.Modules.Wikis.Static.Helpers;
@@ -191,6 +192,11 @@ namespace Tests.Modules.Wikis.Static.Quality.Reliability
         /// </summary>
         private static object? CreateStub(Type parameterType)
         {
+            if (parameterType == typeof(WikiConfigurationsGroup))
+            {
+                return new WikiConfigurationsGroup();
+            }
+
             if (parameterType.IsInterface)
             {
                 return NoOpInterfaceProxy.Create(parameterType);

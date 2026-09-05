@@ -60,7 +60,7 @@ namespace Tests.Modules.Wikis.Static.Application
 
             bool permitted = await service.IsPagePermittedAsync(
                 pageId,
-                WikiPermissionsConfigurationObject.Permissions.Author,
+                WikiPermissionsGroup.Permissions.Author,
                 CancellationToken.None);
 
             Assert.True(permitted);
@@ -106,7 +106,7 @@ namespace Tests.Modules.Wikis.Static.Application
 
             bool permitted = await service.IsPagePermittedAsync(
                 pageId,
-                WikiPermissionsConfigurationObject.Permissions.Author,
+                WikiPermissionsGroup.Permissions.Author,
                 CancellationToken.None);
 
             Assert.False(permitted);
@@ -146,7 +146,7 @@ namespace Tests.Modules.Wikis.Static.Application
                     WikiFK = wikiId,
                     PrincipalId = grantedUserId,
                     PrincipalType = (int)PrincipalType.User,
-                    PermissionKey = WikiPermissionsConfigurationObject.Permissions.Author,
+                    PermissionKey = WikiPermissionsGroup.Permissions.Author,
                 },
             }.AsAsyncQueryable());
 
@@ -167,7 +167,7 @@ namespace Tests.Modules.Wikis.Static.Application
 
             bool permitted = await service.IsPagePermittedAsync(
                 pageId,
-                WikiPermissionsConfigurationObject.Permissions.Author,
+                WikiPermissionsGroup.Permissions.Author,
                 CancellationToken.None);
 
             Assert.False(permitted);

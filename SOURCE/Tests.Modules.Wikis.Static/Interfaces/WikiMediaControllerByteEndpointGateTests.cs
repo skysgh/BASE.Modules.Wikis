@@ -1,5 +1,5 @@
 using System.Text;
-using App.Modules.Sys.Shared.ObjectStorage.Models.Enums;
+using App.Modules.Sys.Shared.Domains.Persistence.ObjectStorage.Models.Enums;
 using App.Modules.Wikis.Application.Domains.Wikis.Services;
 using App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos;
 using App.Modules.Wikis.Interfaces.API.REST.Domains.V1.Wikis;
@@ -72,7 +72,7 @@ namespace Tests.Modules.Wikis.Static.Interfaces
             // integrity are owned by the store, not asserted here.
             await service.Received(1).StoreMediaAsync(
                 Arg.Is<WikiMediaWriteDto>(dto =>
-                    dto.WikiPageFK == pageId &&
+                    dto!.WikiPageFK == pageId &&
                     dto.MediaType == mediaType &&
                     dto.Title == title &&
                     dto.Description == description),

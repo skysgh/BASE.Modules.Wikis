@@ -1,7 +1,7 @@
 using System;
 using App.Modules.Wikis;
 using App.Modules.Wikis.Infrastructure.Persistence.EF;
-using App.Modules.Sys.Initialisation.Implementation.Base;
+using App.Modules.Sys.Shared.Domains.Initialisation.Implementation.Base;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace App.Modules.Wikis.AppEntry

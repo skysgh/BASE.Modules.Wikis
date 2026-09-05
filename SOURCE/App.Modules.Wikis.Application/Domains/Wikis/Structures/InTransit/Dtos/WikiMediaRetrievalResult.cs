@@ -1,4 +1,4 @@
-using App.Modules.Sys.Shared.ObjectStorage.Models.Enums;
+using App.Modules.Sys.Shared.Domains.Persistence.ObjectStorage.Models.Enums;
 
 namespace App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos
 {

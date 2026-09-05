@@ -1,7 +1,7 @@
 using App.Modules.Sys.Application.Base;
 using App.Modules.Sys.Infrastructure.Services;
 using App.Modules.Sys.Shared.Domains.Diagnostics;
-using App.Modules.Sys.Shared.Repositories;
+using App.Modules.Sys.Shared.Domains.Persistence.Repositories;
 using App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos;
 using App.Modules.Wikis.Domain.Domains.Wikis.Entities.Implementations;
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +11,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
     /// <summary>
     /// Implementation of <see cref="IWikiNodeStyleApplicationService"/>.
     /// </summary>
-    public class WikiNodeStyleApplicationService
+    internal class WikiNodeStyleApplicationService
         : CrustStateAppServiceBase<WikiNodeStyle, WikiNodeStyleReadDto, WikiNodeStyleWriteDto, WikiNodeStyleWriteDto>,
           IWikiNodeStyleApplicationService
     {

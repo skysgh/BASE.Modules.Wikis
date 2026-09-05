@@ -2,7 +2,7 @@ using App.Modules.Wikis.Domain.Domains.Wikis.Entities.Implementations;
 using App.Modules.Sys.Application.Base;
 using App.Modules.Sys.Infrastructure.Services;
 using App.Modules.Sys.Shared.Domains.Diagnostics;
-using App.Modules.Sys.Shared.Repositories;
+using App.Modules.Sys.Shared.Domains.Persistence.Repositories;
 using App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos;
 
 namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
@@ -10,7 +10,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
     /// <summary>
     /// Implementation of <see cref="IWikiAclApplicationService"/>.
     /// </summary>
-    public class WikiAclApplicationService
+    internal class WikiAclApplicationService
         : CrustStateAppServiceBase<WikiAcl, WikiAclReadDto, WikiAclWriteDto, WikiAclWriteDto>,
           IWikiAclApplicationService
     {

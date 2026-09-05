@@ -1,5 +1,5 @@
 using App.Modules.Wikis.Domain.Domains.Wikis.Entities.Implementations;
-using App.Modules.Sys.Shared.Repositories;
+using App.Modules.Sys.Shared.Domains.Persistence.Repositories;
 
 namespace App.Modules.Wikis.Domain.Domains.Wikis.Repositories
 {

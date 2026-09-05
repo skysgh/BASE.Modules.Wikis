@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.3.32819.101
@@ -33,11 +33,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "App.Modules.Wikis.Domain", 
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "App.Modules.Wikis.Interfaces.Models", "App.Modules.Wikis.Interfaces.Models\App.Modules.Wikis.Interfaces.Models.csproj", "{188AD632-58FE-4129-927D-87E74FEE1BE5}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "App.Modules.Wikis.Interfaces.API.GraphQL", "App.Modules.Wikis.Interfaces.API.GraphQL\App.Modules.Wikis.Interfaces.API.GraphQL.csproj", "{33F4F7FA-D745-4108-BA9B-892E550BE184}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "App.Modules.Wikis.AppInterfaces.API.GraphQL", "App.Modules.Wikis.AppInterfaces.API.GraphQL\App.Modules.Wikis.AppInterfaces.API.GraphQL.csproj", "{33F4F7FA-D745-4108-BA9B-892E550BE184}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "App.Modules.Wikis.Interfaces.API.OData", "App.Modules.Wikis.Interfaces.API.OData\App.Modules.Wikis.Interfaces.API.OData.csproj", "{0821627E-B21B-4E2E-B101-02C2B68166B0}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "App.Modules.Wikis.AppInterfaces.API.OData", "App.Modules.Wikis.AppInterfaces.API.OData\App.Modules.Wikis.AppInterfaces.API.OData.csproj", "{0821627E-B21B-4E2E-B101-02C2B68166B0}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "App.Modules.Wikis.AppInterfaces.API.REST", "App.Modules.Wikis.Interfaces.API.REST\App.Modules.Wikis.AppInterfaces.API.REST.csproj", "{16353D70-F680-4D18-99BF-1CB5EEDF2309}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "App.Modules.Wikis.AppInterfaces.API.REST", "App.Modules.Wikis.AppInterfaces.API.REST\App.Modules.Wikis.AppInterfaces.API.REST.csproj", "{16353D70-F680-4D18-99BF-1CB5EEDF2309}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "App.Modules.Wikis.Interface.UI.Web", "App.Modules.Wikis.Interfaces.UI.Web\App.Modules.Wikis.Interface.UI.Web.csproj", "{95900A0B-2FA1-4D9A-B5AD-10D16535896F}"
 EndProject

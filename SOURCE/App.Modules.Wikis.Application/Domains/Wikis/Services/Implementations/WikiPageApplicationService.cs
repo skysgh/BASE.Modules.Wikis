@@ -2,7 +2,7 @@ using App.Modules.Wikis.Domain.Domains.Wikis.Entities.Implementations;
 using App.Modules.Sys.Application.Base;
 using App.Modules.Sys.Infrastructure.Services;
 using App.Modules.Sys.Shared.Domains.Diagnostics;
-using App.Modules.Sys.Shared.Repositories;
+using App.Modules.Sys.Shared.Domains.Persistence.Repositories;
 using App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos;
 using App.Modules.Wikis.Domain.Domains.Wikis.Configuration.Implementations;
 using App.Modules.Wikis.Domain.Domains.Wikis.Permissions;
@@ -15,7 +15,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
     /// <summary>
     /// Implementation of <see cref="IWikiPageApplicationService"/>.
     /// </summary>
-    public class WikiPageApplicationService
+    internal class WikiPageApplicationService
         : CrustStateAppServiceBase<WikiPage, WikiPageReadDto, WikiPageWriteDto, WikiPageWriteDto>,
           IWikiPageApplicationService
     {

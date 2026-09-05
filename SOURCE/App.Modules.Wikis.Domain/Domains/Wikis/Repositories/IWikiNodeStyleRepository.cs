@@ -1,4 +1,4 @@
-using App.Modules.Sys.Shared.Repositories;
+using App.Modules.Sys.Shared.Domains.Persistence.Repositories;
 using App.Modules.Wikis.Domain.Domains.Wikis.Entities.Implementations;
 
 namespace App.Modules.Wikis.Domain.Domains.Wikis.Repositories

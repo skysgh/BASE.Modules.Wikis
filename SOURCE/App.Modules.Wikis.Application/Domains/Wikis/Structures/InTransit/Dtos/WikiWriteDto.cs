@@ -1,5 +1,5 @@
-using App.Modules.Sys.Shared.Models;
-using App.Modules.Sys.Shared.Models.Persistence;
+using App.Modules.Sys.Shared.Domains.Persistence.Models;
+using App.Modules.Sys.Substrate.Domains.Models;
 
 namespace App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos
 {

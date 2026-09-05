@@ -1,8 +1,8 @@
 using App.Modules.Sys.Infrastructure.Services;
 using App.Modules.Sys.Shared.Domains.Diagnostics;
 using App.Modules.Sys.Shared.Domains.Media.Services;
-using App.Modules.Sys.Shared.ObjectStorage.Services;
-using App.Modules.Sys.Shared.Repositories;
+using App.Modules.Sys.Shared.Domains.Persistence.ObjectStorage.Services;
+using App.Modules.Sys.Shared.Domains.Persistence.Repositories;
 using App.Modules.Wikis.Application.Domains.Wikis.Services;
 using App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations;
 using App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos;
@@ -67,7 +67,7 @@ namespace Tests.Modules.Wikis.Static.Application
             mapper.Map<WikiMediaWriteDto, WikiMedia>(Arg.Any<WikiMediaWriteDto>())
                 .Returns(callInfo =>
                 {
-                    WikiMediaWriteDto source = callInfo.Arg<WikiMediaWriteDto>();
+                    WikiMediaWriteDto source = callInfo.Arg<WikiMediaWriteDto>()!;
                     return new WikiMedia
                     {
                         WikiPageFK = source.WikiPageFK,
@@ -83,7 +83,7 @@ namespace Tests.Modules.Wikis.Static.Application
             repository.CreateAsync(Arg.Any<WikiMedia>(), Arg.Any<CancellationToken>())
                 .Returns(callInfo =>
                 {
-                    WikiMedia entity = callInfo.Arg<WikiMedia>();
+                    WikiMedia entity = callInfo.Arg<WikiMedia>()!;
                     entity.Id = Guid.NewGuid();
                     return Task.FromResult(entity);
                 });
@@ -92,7 +92,7 @@ namespace Tests.Modules.Wikis.Static.Application
             mapper.Map<WikiMedia, WikiMediaReadDto>(Arg.Any<WikiMedia>())
                 .Returns(callInfo =>
                 {
-                    WikiMedia entity = callInfo.Arg<WikiMedia>();
+                    WikiMedia entity = callInfo.Arg<WikiMedia>()!;
                     return new WikiMediaReadDto
                     {
                         Id = entity.Id,
@@ -116,7 +116,7 @@ namespace Tests.Modules.Wikis.Static.Application
             Assert.Equal("sha256:abc123", readDto.ContentHash);
 
             await repository.Received(1).CreateAsync(
-                Arg.Is<WikiMedia>(media => media.BlobId == blobId && media.ContentHash == "sha256:abc123"),
+                Arg.Is<WikiMedia>(media => media!.BlobId == blobId && media.ContentHash == "sha256:abc123"),
                 Arg.Any<CancellationToken>());
         }
     }

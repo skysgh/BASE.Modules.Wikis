@@ -17,7 +17,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
     /// via the injected <see cref="IObjectMappingService"/>; AutoMapper configuration
     /// must register <c>WikiTemplate ↔ WikiTemplateDto</c> bidirectional maps.
     /// </remarks>
-    public class WikiTemplateAppService
+    internal class WikiTemplateAppService
         : SimpleCrustStateAppServiceBase<WikiTemplate, WikiTemplateDto>,
           IWikiTemplateAppService
     {

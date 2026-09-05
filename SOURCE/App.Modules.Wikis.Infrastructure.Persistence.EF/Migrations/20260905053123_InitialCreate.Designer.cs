@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace App.Modules.Wikis.Infrastructure.Migrations
 {
     [DbContext(typeof(ModuleDbContext))]
-    [Migration("20260829230110_InitialCreate")]
+    [Migration("20260905053123_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -25,6 +25,126 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("App.Modules.Sys.Shared.Domains.Infrastructure.Models.Implementations.MediaContent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Primary key for the Media Content record.");
+
+                    b.Property<string>("BlobPath")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("The blob path for the default (culture-neutral) content, including the container prefix (e.g. \"media-signed/agreements/agreements/{guid}.md\").");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("SHA-256 hash of the default content at import/publish time.");
+
+                    b.Property<string>("ContentHashAlgorithm")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("The hash algorithm used (e.g. \"SHA-256\").");
+
+                    b.Property<long?>("ContentSizeBytes")
+                        .HasColumnType("bigint")
+                        .HasComment("Size of the blob content in bytes. Used to populate Content-Length headers for downloads, display file-size hints in the UI, and support accessible media descriptions. Null until the blob has been written and its size confirmed.");
+
+                    b.Property<string>("CreatedByPrincipalId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("Gets or sets the principal id who created the record.");
+
+                    b.Property<DateTimeOffset>("CreatedOnUtc")
+                        .HasColumnType("datetimeoffset")
+                        .HasComment("Gets or sets the UTC DateTime created on. Changed To DateTimeOffset.");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("The textual Description. Note that it records put Descriptions in DBs makes it harder to be international later. Consider using the field for a token that a post processor could recognise and replace with a localised text resource.");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("Get/Set the list item's unique key. Note: Consider the difference with .");
+
+                    b.Property<string>("LastModifiedByPrincipalId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("Gets or sets the principal id who last modified the record.");
+
+                    b.Property<DateTimeOffset>("LastModifiedOnUtc")
+                        .HasColumnType("datetimeoffset")
+                        .HasComment("Gets or sets the UTC DateTime when the record was last modified.");
+
+                    b.Property<string>("MimeType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("MIME type of the content. (e.g. \"text/markdown\", \"text/plain\", \"image/png\").");
+
+                    b.Property<int>("RecordMutability")
+                        .HasColumnType("int")
+                        .HasComment("gets or sets who can mutate a record. Default should be Custom (end users).");
+
+                    b.Property<int>("RecordState")
+                        .HasColumnType("int")
+                        .HasComment("The state of the Record in terms of persistence.");
+
+                    b.Property<string>("StateChangedByPrincipalId")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("Gets or sets the principal id who changed the state (nullable).");
+
+                    b.Property<DateTimeOffset?>("StateChangedOnDateTimeUtc")
+                        .HasColumnType("datetimeoffset")
+                        .HasComment("Gets or sets the date when record state changed (nullable for soft delete). Null until a state transition (soft delete, archive, etc.) occurs.");
+
+                    b.Property<DateTime>("SysEndTime")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("SysEndTime")
+                        .HasComment("Stores the Sys End Time value for the Media Content record.");
+
+                    b.Property<DateTime>("SysStartTime")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("SysStartTime")
+                        .HasComment("Stores the Sys Start Time value for the Media Content record.");
+
+                    b.Property<byte[]>("Timestamp")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasComment("Gets or sets the datastore concurrency check timestamp. Note that this is filled in when persisted in the db -- so it's usable to determine whether Record is New or not.");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("The (display) title");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MediaContents", "sys_core", t =>
+                        {
+                            t.ExcludeFromMigrations();
+
+                            t.HasComment("Concrete entity for culture-neutral media content. See for full documentation.");
+                        });
+
+                    b.ToTable(tb => tb.IsTemporal(ttb =>
+                            {
+                                ttb.UseHistoryTable("MediaContentsHistory", "sys_core");
+                                ttb
+                                    .HasPeriodStart("SysStartTime")
+                                    .HasColumnName("SysStartTime");
+                                ttb
+                                    .HasPeriodEnd("SysEndTime")
+                                    .HasColumnName("SysEndTime");
+                            }));
+                });
 
             modelBuilder.Entity("App.Modules.Wikis.Domain.Domains.Wikis.Entities.Implementations.Wiki", b =>
                 {
@@ -1578,6 +1698,71 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                                     .HasPeriodEnd("SysEndTime")
                                     .HasColumnName("SysEndTime");
                             }));
+                });
+
+            modelBuilder.Entity("App.Modules.Sys.Shared.Domains.Infrastructure.Models.Implementations.MediaContent", b =>
+                {
+                    b.OwnsOne("App.Modules.Sys.Substrate.Domains.Measurements.Models.MediaDimensions", "IntrinsicDimensions", b1 =>
+                        {
+                            b1.Property<Guid>("MediaContentId")
+                                .HasColumnType("uniqueidentifier")
+                                .HasComment("Primary key for the Media Content record.");
+
+                            b1.Property<decimal>("Height")
+                                .HasPrecision(18, 4)
+                                .HasColumnType("decimal(18,4)")
+                                .HasColumnName("IntrinsicHeight")
+                                .HasColumnOrder(1)
+                                .HasComment("Intrinsic height in .");
+
+                            b1.Property<DateTime>("SysEndTime")
+                                .ValueGeneratedOnAddOrUpdate()
+                                .HasColumnType("datetime2")
+                                .HasColumnName("SysEndTime")
+                                .HasComment("Stores the Sys End Time value for the Media Content record.");
+
+                            b1.Property<DateTime>("SysStartTime")
+                                .ValueGeneratedOnAddOrUpdate()
+                                .HasColumnType("datetime2")
+                                .HasColumnName("SysStartTime")
+                                .HasComment("Stores the Sys Start Time value for the Media Content record.");
+
+                            b1.Property<int>("Unit")
+                                .HasColumnType("int")
+                                .HasColumnName("IntrinsicDimensionUnit")
+                                .HasColumnOrder(2)
+                                .HasComment("Unit shared by both axes.");
+
+                            b1.Property<decimal>("Width")
+                                .HasPrecision(18, 4)
+                                .HasColumnType("decimal(18,4)")
+                                .HasColumnName("IntrinsicWidth")
+                                .HasColumnOrder(0)
+                                .HasComment("Intrinsic width in .");
+
+                            b1.HasKey("MediaContentId");
+
+                            b1.ToTable("MediaContents", "sys_core", t =>
+                                {
+                                    t.HasComment("Concrete entity for culture-neutral media content. See for full documentation.");
+                                });
+
+                            b1.ToTable(tb => tb.IsTemporal(ttb =>
+                                    {
+                                        ttb.UseHistoryTable("MediaContentsHistory", "sys_core");
+                                        ttb
+                                            .HasPeriodStart("SysStartTime")
+                                            .HasColumnName("SysStartTime");
+                                        ttb
+                                            .HasPeriodEnd("SysEndTime")
+                                            .HasColumnName("SysEndTime");
+                                    }));
+
+                            b1.WithOwner()
+                                .HasForeignKey("MediaContentId");
+                        });
+
+                    b.Navigation("IntrinsicDimensions");
                 });
 
             modelBuilder.Entity("App.Modules.Wikis.Domain.Domains.Wikis.Entities.Implementations.WikiAcl", b =>

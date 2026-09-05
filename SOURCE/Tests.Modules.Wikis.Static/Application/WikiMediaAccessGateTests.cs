@@ -3,10 +3,10 @@ using App.Modules.Sys.Infrastructure.Services;
 using App.Modules.Sys.Shared.Domains.Diagnostics;
 using App.Modules.Sys.Shared.Domains.Media;
 using App.Modules.Sys.Shared.Domains.Media.Services;
-using App.Modules.Sys.Shared.ObjectStorage.Models;
-using App.Modules.Sys.Shared.ObjectStorage.Models.Enums;
-using App.Modules.Sys.Shared.ObjectStorage.Services;
-using App.Modules.Sys.Shared.Repositories;
+using App.Modules.Sys.Shared.Domains.Persistence.ObjectStorage.Models;
+using App.Modules.Sys.Shared.Domains.Persistence.ObjectStorage.Models.Enums;
+using App.Modules.Sys.Shared.Domains.Persistence.ObjectStorage.Services;
+using App.Modules.Sys.Shared.Domains.Persistence.Repositories;
 using App.Modules.Wikis.Application.Domains.Wikis.Services;
 using App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations;
 using App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos;
@@ -67,13 +67,13 @@ namespace Tests.Modules.Wikis.Static.Application
             accessAuthorizationService
                 .IsPagePermittedAsync(
                     pageId,
-                    WikiPermissionsConfigurationObject.Permissions.ManageMedia,
+                    WikiPermissionsGroup.Permissions.ManageMedia,
                     Arg.Any<CancellationToken>())
                 .Returns(Task.FromResult(false));
             accessAuthorizationService
                 .IsPagePermittedAsync(
                     pageId,
-                    WikiPermissionsConfigurationObject.Permissions.Author,
+                    WikiPermissionsGroup.Permissions.Author,
                     Arg.Any<CancellationToken>())
                 .Returns(Task.FromResult(false));
 
@@ -127,13 +127,13 @@ namespace Tests.Modules.Wikis.Static.Application
             accessAuthorizationService
                 .IsPagePermittedAsync(
                     pageId,
-                    WikiPermissionsConfigurationObject.Permissions.ManageMedia,
+                    WikiPermissionsGroup.Permissions.ManageMedia,
                     Arg.Any<CancellationToken>())
                 .Returns(Task.FromResult(false));
             accessAuthorizationService
                 .IsPagePermittedAsync(
                     pageId,
-                    WikiPermissionsConfigurationObject.Permissions.Author,
+                    WikiPermissionsGroup.Permissions.Author,
                     Arg.Any<CancellationToken>())
                 .Returns(Task.FromResult(true));
 
@@ -148,16 +148,15 @@ namespace Tests.Modules.Wikis.Static.Application
                     Arg.Any<CancellationToken>())
                 .Returns(Task.FromResult(new MediaUploadResult(
                     BlobPath: "wiki-media/path",
-                    MediaType: "image/png",
+                    MimeType: "image/png",
                     ContentSizeBytes: 5,
                     ContentHash: "sha256:test",
-                    WidthPx: null,
-                    HeightPx: null)));
+                    IntrinsicDimensions: null)));
 
             repository.CreateAsync(Arg.Any<WikiMedia>(), Arg.Any<CancellationToken>())
                 .Returns(callInfo =>
                 {
-                    WikiMedia entity = callInfo.Arg<WikiMedia>();
+                    WikiMedia entity = callInfo.Arg<WikiMedia>()!;
                     entity.Id = mediaId;
                     entity.BlobId = blobId;
                     return Task.FromResult(entity);
@@ -166,7 +165,7 @@ namespace Tests.Modules.Wikis.Static.Application
             mapper.Map<WikiMedia, WikiMediaReadDto>(Arg.Any<WikiMedia>())
                 .Returns(callInfo =>
                 {
-                    WikiMedia entity = callInfo.Arg<WikiMedia>();
+                    WikiMedia entity = callInfo.Arg<WikiMedia>()!;
                     return new WikiMediaReadDto
                     {
                         Id = entity.Id,
@@ -239,7 +238,7 @@ namespace Tests.Modules.Wikis.Static.Application
             accessAuthorizationService
                 .IsPagePermittedAsync(
                     pageId,
-                    WikiPermissionsConfigurationObject.Permissions.Read,
+                    WikiPermissionsGroup.Permissions.Read,
                     Arg.Any<CancellationToken>())
                 .Returns(Task.FromResult(false));
 

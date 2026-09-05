@@ -1,7 +1,7 @@
 using App.Modules.Wikis.Application.Domains.Wikis.Services;
 using App.Modules.Wikis.Interfaces.API.REST.Constants;
 using App.Modules.Sys.Interfaces.Controllers.Base;
-using App.Modules.Sys.Shared.ObjectStorage.Models.Enums;
+using App.Modules.Sys.Shared.Domains.Persistence.ObjectStorage.Models.Enums;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos;
@@ -119,7 +119,7 @@ namespace App.Modules.Wikis.Interfaces.API.REST.Domains.V1.Wikis
         /// </summary>
         /// <remarks>
         /// Honours the deployment's configured
-        /// <see cref="App.Modules.Sys.Shared.ObjectStorage.Models.Enums.MediaDeliveryMode"/>:
+        /// <see cref="App.Modules.Sys.Shared.Domains.Persistence.ObjectStorage.Models.Enums.MediaDeliveryMode"/>:
         /// in <c>Proxy</c> mode the bytes are streamed through this endpoint; in
         /// <c>Direct</c> mode the caller is redirected to a short-lived signed
         /// storage URL and fetches the bytes straight from storage. Both paths

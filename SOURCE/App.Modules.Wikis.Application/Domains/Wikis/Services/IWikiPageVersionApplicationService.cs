@@ -1,4 +1,4 @@
-using App.Modules.Sys.Shared.Application;
+using App.Modules.Sys.Shared.Domains.Application;
 using App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos;
 
 namespace App.Modules.Wikis.Application.Domains.Wikis.Services

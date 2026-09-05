@@ -11,6 +11,10 @@
 
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Tests.Modules.Wikis.Static" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="..\..\readme.md" Pack="True" PackagePath="\" />
   </ItemGroup>
 

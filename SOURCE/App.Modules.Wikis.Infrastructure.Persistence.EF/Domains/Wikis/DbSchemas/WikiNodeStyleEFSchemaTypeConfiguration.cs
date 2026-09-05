@@ -1,5 +1,5 @@
 using App.Modules.Sys.Infrastructure.Domains.Persistence.Relational.EF.Schema;
-using App.Modules.Sys.Infrastructure.Persistence.EF.Schema.Extensions;
+using App;
 using App.Modules.Wikis.Domain.Domains.Wikis.Entities.Implementations;
 using App.Modules.Wikis.Infrastructure.Constants;
 using Microsoft.EntityFrameworkCore;

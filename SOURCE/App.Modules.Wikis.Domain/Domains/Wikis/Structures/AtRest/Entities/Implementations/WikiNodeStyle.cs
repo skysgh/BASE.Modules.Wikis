@@ -1,4 +1,4 @@
-using App.Modules.Sys.Shared.Models.Base;
+using App.Modules.Sys.Shared.Domains.Persistence.Models.Implementations.Base;
 using App.Modules.Wikis.Domain.Domains.Wikis.Structures.AtRest.Enums;
 
 namespace App.Modules.Wikis.Domain.Domains.Wikis.Entities.Implementations

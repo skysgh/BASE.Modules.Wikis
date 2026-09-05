@@ -65,7 +65,7 @@ namespace Tests.Modules.Wikis.Static.Application
             mapper.Map<WikiTemplateDto, WikiTemplate>(Arg.Any<WikiTemplateDto>())
                 .Returns(callInfo =>
                 {
-                    WikiTemplateDto source = callInfo.Arg<WikiTemplateDto>();
+                    WikiTemplateDto source = callInfo.Arg<WikiTemplateDto>()!;
                     return new WikiTemplate
                     {
                         WikiFK = source.WikiFK,
@@ -81,7 +81,7 @@ namespace Tests.Modules.Wikis.Static.Application
             repository.CreateAsync(Arg.Any<WikiTemplate>(), Arg.Any<CancellationToken>())
                 .Returns(callInfo =>
                 {
-                    WikiTemplate entity = callInfo.Arg<WikiTemplate>();
+                    WikiTemplate entity = callInfo.Arg<WikiTemplate>()!;
                     entity.Id = Guid.NewGuid();
                     return Task.FromResult(entity);
                 });
@@ -90,7 +90,7 @@ namespace Tests.Modules.Wikis.Static.Application
             mapper.Map<WikiTemplate, WikiTemplateDto>(Arg.Any<WikiTemplate>())
                 .Returns(callInfo =>
                 {
-                    WikiTemplate entity = callInfo.Arg<WikiTemplate>();
+                    WikiTemplate entity = callInfo.Arg<WikiTemplate>()!;
                     return new WikiTemplateDto
                     {
                         Id = entity.Id,
@@ -115,7 +115,7 @@ namespace Tests.Modules.Wikis.Static.Application
 
             await repository.Received(1).CreateAsync(
                 Arg.Is<WikiTemplate>(template =>
-                    template.Key == "decision-record" &&
+                    template!.Key == "decision-record" &&
                     template.ContentFormatKey == "markdown" &&
                     template.WikiFK == wikiId),
                 Arg.Any<CancellationToken>());
@@ -157,20 +157,20 @@ namespace Tests.Modules.Wikis.Static.Application
                     Arg.Any<WikiTemplateDto>(), Arg.Any<WikiTemplate>()))
                 .Do(callInfo =>
                 {
-                    WikiTemplateDto source = callInfo.Arg<WikiTemplateDto>();
-                    WikiTemplate destination = callInfo.Arg<WikiTemplate>();
+                    WikiTemplateDto source = callInfo.Arg<WikiTemplateDto>()!;
+                    WikiTemplate destination = callInfo.Arg<WikiTemplate>()!;
                     destination.Title = source.Title;
                     destination.Enabled = source.Enabled;
                     destination.ContentFormatKey = source.ContentFormatKey;
                 });
 
             repository.UpdateAsync(Arg.Any<WikiTemplate>(), Arg.Any<CancellationToken>())
-                .Returns(callInfo => Task.FromResult(callInfo.Arg<WikiTemplate>()));
+                .Returns(callInfo => Task.FromResult(callInfo.Arg<WikiTemplate>()!));
 
             mapper.Map<WikiTemplate, WikiTemplateDto>(Arg.Any<WikiTemplate>())
                 .Returns(callInfo =>
                 {
-                    WikiTemplate entity = callInfo.Arg<WikiTemplate>();
+                    WikiTemplate entity = callInfo.Arg<WikiTemplate>()!;
                     return new WikiTemplateDto
                     {
                         Id = entity.Id,
@@ -191,7 +191,7 @@ namespace Tests.Modules.Wikis.Static.Application
 
             await repository.Received(1).GetForUpdateAsync(templateId, Arg.Any<CancellationToken>());
             await repository.Received(1).UpdateAsync(
-                Arg.Is<WikiTemplate>(template => template.Id == templateId),
+                Arg.Is<WikiTemplate>(template => template!.Id == templateId),
                 Arg.Any<CancellationToken>());
         }
 

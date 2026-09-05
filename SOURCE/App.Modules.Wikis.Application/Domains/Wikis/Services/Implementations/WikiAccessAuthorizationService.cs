@@ -2,7 +2,8 @@ using App.Modules.Wikis.Domain.Domains.Wikis.Entities.Implementations;
 using App.Modules.Wikis.Domain.Domains.Wikis.Permissions;
 using App.Modules.Wikis.Domain.Domains.Wikis.Repositories;
 using App.Modules.Sys.Application.Domains.Users.Context.Services;
-using App.Modules.Sys.Shared.Configuration;
+using App.Modules.Sys.Shared.Domains.Configuration.Constants;
+using App.Modules.Sys.Shared.Domains.Configuration.Serialisation;
 using App.Modules.Sys.Shared.Domains.AccessControl.Models.Enums;
 using App.Modules.Sys.Shared.Domains.Diagnostics;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +24,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
     /// audience without an explicit per-principal row.
     /// </para>
     /// </summary>
-    public class WikiAccessAuthorizationService : IWikiAccessAuthorizationService
+    internal class WikiAccessAuthorizationService : IWikiAccessAuthorizationService
     {
         private readonly IWikiAclRepository _aclRepository;
         private readonly IWikiPageRepository _pageRepository;

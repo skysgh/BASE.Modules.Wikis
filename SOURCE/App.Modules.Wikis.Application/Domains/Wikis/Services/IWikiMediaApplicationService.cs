@@ -1,4 +1,4 @@
-using App.Modules.Sys.Shared.Application;
+using App.Modules.Sys.Shared.Domains.Application;
 using App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos;
 
 namespace App.Modules.Wikis.Application.Domains.Wikis.Services
@@ -75,7 +75,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services
 
         /// <summary>
         /// Retrieves a stored media handle's bytes using the deployment's
-        /// configured <see cref="App.Modules.Sys.Shared.ObjectStorage.Models.Enums.MediaDeliveryMode"/>:
+        /// configured <see cref="App.Modules.Sys.Shared.Domains.Persistence.ObjectStorage.Models.Enums.MediaDeliveryMode"/>:
         /// either a streamed proxy result (the backend moves the bytes) or a
         /// short-lived signed URL (the client fetches straight from storage).
         /// </summary>

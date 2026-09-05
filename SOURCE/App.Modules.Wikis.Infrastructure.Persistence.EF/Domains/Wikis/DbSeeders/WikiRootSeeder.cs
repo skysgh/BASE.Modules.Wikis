@@ -1,6 +1,6 @@
 using App.Modules.Sys.Infrastructure.Domains.Persistence.Relational.EF.Schema;
 using App.Modules.Sys.Infrastructure.Domains.Persistence.Relational.EF.Schema.Implementations;
-using App.Modules.Sys.Shared.Domains.Indexes;
+using App.Modules.Sys.Substrate.Domains.Indexes;
 using App.Modules.Wikis.Domain.Domains.Wikis.Constants;
 using App.Modules.Wikis.Domain.Domains.Wikis.Entities.Implementations;
 using Microsoft.EntityFrameworkCore;

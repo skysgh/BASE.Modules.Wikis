@@ -3,10 +3,10 @@ using App.Modules.Sys.Infrastructure.Services;
 using App.Modules.Sys.Shared.Domains.Diagnostics;
 using App.Modules.Sys.Shared.Domains.Media;
 using App.Modules.Sys.Shared.Domains.Media.Services;
-using App.Modules.Sys.Shared.ObjectStorage.Models;
-using App.Modules.Sys.Shared.ObjectStorage.Models.Enums;
-using App.Modules.Sys.Shared.ObjectStorage.Services;
-using App.Modules.Sys.Shared.Repositories;
+using App.Modules.Sys.Shared.Domains.Persistence.ObjectStorage.Models;
+using App.Modules.Sys.Shared.Domains.Persistence.ObjectStorage.Models.Enums;
+using App.Modules.Sys.Shared.Domains.Persistence.ObjectStorage.Services;
+using App.Modules.Sys.Shared.Domains.Persistence.Repositories;
 using App.Modules.Wikis.Application.Domains.Wikis.Services;
 using App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations;
 using App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos;
@@ -84,17 +84,16 @@ namespace Tests.Modules.Wikis.Static.Application
                     Arg.Any<CancellationToken>())
                 .Returns(callInfo => Task.FromResult(new MediaUploadResult(
                     BlobPath: callInfo.ArgAt<string>(4),
-                    MediaType: callInfo.ArgAt<string>(2),
+                    MimeType: callInfo.ArgAt<string>(2),
                     ContentSizeBytes: payload.LongLength,
                     ContentHash: storedHash,
-                    WidthPx: null,
-                    HeightPx: null)));
+                    IntrinsicDimensions: null)));
 
             // Persist echoes the entity back (assigning an identity).
             repository.CreateAsync(Arg.Any<WikiMedia>(), Arg.Any<CancellationToken>())
                 .Returns(callInfo =>
                 {
-                    WikiMedia entity = callInfo.Arg<WikiMedia>();
+                    WikiMedia entity = callInfo.Arg<WikiMedia>()!;
                     entity.Id = Guid.NewGuid();
                     return Task.FromResult(entity);
                 });
@@ -103,7 +102,7 @@ namespace Tests.Modules.Wikis.Static.Application
             mapper.Map<WikiMedia, WikiMediaReadDto>(Arg.Any<WikiMedia>())
                 .Returns(callInfo =>
                 {
-                    WikiMedia entity = callInfo.Arg<WikiMedia>();
+                    WikiMedia entity = callInfo.Arg<WikiMedia>()!;
                     return new WikiMediaReadDto
                     {
                         Id = entity.Id,
@@ -213,7 +212,7 @@ namespace Tests.Modules.Wikis.Static.Application
             Assert.Equal(mediaType, result!.Value.MediaType);
 
             using MemoryStream buffer = new MemoryStream();
-            await result.Value.Content.CopyToAsync(buffer);
+            await result.Value.Content.CopyToAsync(buffer, TestContext.Current.CancellationToken);
             Assert.Equal(payload, buffer.ToArray());
             await result.Value.Content.DisposeAsync();
         }

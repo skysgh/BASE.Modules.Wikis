@@ -1,5 +1,5 @@
 using App.Modules.Wikis.Domain.Domains.Wikis.Enums;
-using App.Modules.Sys.Shared.Services;
+using App.Modules.Sys.Shared.Domains.Services;
 
 namespace App.Modules.Wikis.Domain.Domains.Wikis.Services.BodyStorage
 {

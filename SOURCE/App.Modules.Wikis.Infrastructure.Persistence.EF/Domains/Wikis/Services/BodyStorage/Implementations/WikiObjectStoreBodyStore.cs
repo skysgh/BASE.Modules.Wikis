@@ -2,8 +2,8 @@ using App.Modules.Wikis.Domain.Domains.Wikis.Constants;
 using App.Modules.Wikis.Domain.Domains.Wikis.Enums;
 using App.Modules.Wikis.Domain.Domains.Wikis.Services.BodyStorage;
 using App.Modules.Sys.Shared.Domains.Diagnostics;
-using App.Modules.Sys.Shared.ObjectStorage.Models.Enums;
-using App.Modules.Sys.Shared.ObjectStorage.Services;
+using App.Modules.Sys.Shared.Domains.Persistence.ObjectStorage.Models.Enums;
+using App.Modules.Sys.Shared.Domains.Persistence.ObjectStorage.Services;
 
 namespace App.Modules.Wikis.Infrastructure.Domains.Wikis.Services.BodyStorage.Implementations
 {

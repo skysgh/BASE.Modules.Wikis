@@ -2,7 +2,7 @@ using App.Modules.Wikis.Domain.Domains.Wikis.Configuration.Implementations;
 using App.Modules.Wikis.Domain.Domains.Wikis.Enums;
 using App.Modules.Wikis.Domain.Domains.Wikis.Services.BodyStorage;
 using App.Modules.Sys.Shared.Domains.Diagnostics;
-using App.Modules.Sys.Shared.Models.Enums;
+using App.Modules.Sys.Shared.Domains.Infrastructure.Models.Enums;
 using Tests.Modules.Wikis.Static.Helpers;
 using Tests.Modules.Wikis.Static.Quality.Helpers;
 
@@ -49,7 +49,7 @@ namespace Tests.Modules.Wikis.Static.Quality.Reliability
                 primary,
                 mirror);
 
-            WikiBodyStoreResult result = await coordinator.StoreBodyAsync(Context, Bytes("hello"));
+            WikiBodyStoreResult result = await coordinator.StoreBodyAsync(Context, Bytes("hello"), TestContext.Current.CancellationToken);
 
             // The version row must persist the PRIMARY locator, never a mirror's.
             Assert.Equal("db-locator", result.BodyLocator);
@@ -67,7 +67,7 @@ namespace Tests.Modules.Wikis.Static.Quality.Reliability
                 primary,
                 mirror);
 
-            await coordinator.StoreBodyAsync(Context, Bytes("hello"));
+            await coordinator.StoreBodyAsync(Context, Bytes("hello"), TestContext.Current.CancellationToken);
 
             Assert.Equal(1, primary.StoreCount);
             Assert.Equal(1, mirror.StoreCount);
@@ -88,7 +88,7 @@ namespace Tests.Modules.Wikis.Static.Quality.Reliability
                 primary,
                 mirror);
 
-            WikiBodyStoreResult result = await coordinator.StoreBodyAsync(Context, Bytes("hello"));
+            WikiBodyStoreResult result = await coordinator.StoreBodyAsync(Context, Bytes("hello"), TestContext.Current.CancellationToken);
 
             // A best-effort mirror failure must not fail the authoring save.
             Assert.Equal("db-locator", result.BodyLocator);
@@ -111,7 +111,7 @@ namespace Tests.Modules.Wikis.Static.Quality.Reliability
                 mirror);
 
             await Assert.ThrowsAsync<InvalidOperationException>(
-                () => coordinator.StoreBodyAsync(Context, Bytes("hello")));
+                () => coordinator.StoreBodyAsync(Context, Bytes("hello"), TestContext.Current.CancellationToken));
         }
 
         [Fact]
@@ -126,7 +126,7 @@ namespace Tests.Modules.Wikis.Static.Quality.Reliability
                 primary,
                 mirror);
 
-            await coordinator.GetBodyBytesAsync(Context, "db-locator");
+            await coordinator.GetBodyBytesAsync(Context, "db-locator", TestContext.Current.CancellationToken);
 
             Assert.Equal(1, primary.GetCount);
             Assert.Equal(0, mirror.GetCount);
@@ -144,7 +144,7 @@ namespace Tests.Modules.Wikis.Static.Quality.Reliability
                 onlyDatabase);
 
             await Assert.ThrowsAsync<InvalidOperationException>(
-                () => coordinator.StoreBodyAsync(Context, Bytes("hello")));
+                () => coordinator.StoreBodyAsync(Context, Bytes("hello"), TestContext.Current.CancellationToken));
         }
 
         private static IWikiBodyStoreCoordinator CreateCoordinator(

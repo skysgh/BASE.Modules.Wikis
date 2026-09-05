@@ -1,6 +1,6 @@
 using App.Modules.Sys.Shared.Domains.Diagnostics;
 using App.Modules.Sys.Infrastructure.Services;
-using App.Modules.Sys.Shared.Repositories;
+using App.Modules.Sys.Shared.Domains.Persistence.Repositories;
 using App.Modules.Wikis.Application.Domains.Wikis.Services;
 using App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations;
 using App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos;
@@ -40,7 +40,7 @@ namespace Tests.Modules.Wikis.Static.Application
             accessAuthorizationService
                 .IsWikiPermittedAsync(
                     wikiId,
-                    WikiPermissionsConfigurationObject.Permissions.Author,
+                    WikiPermissionsGroup.Permissions.Author,
                     Arg.Any<CancellationToken>())
                 .Returns(Task.FromResult(false));
 
@@ -100,7 +100,7 @@ namespace Tests.Modules.Wikis.Static.Application
             accessAuthorizationService
                 .IsPagePermittedAsync(
                     pageId,
-                    WikiPermissionsConfigurationObject.Permissions.Author,
+                    WikiPermissionsGroup.Permissions.Author,
                     Arg.Any<CancellationToken>())
                 .Returns(Task.FromResult(false));
 

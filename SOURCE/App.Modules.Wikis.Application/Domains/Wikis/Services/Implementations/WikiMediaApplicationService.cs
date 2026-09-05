@@ -7,10 +7,10 @@ using App.Modules.Sys.Infrastructure.Services;
 using App.Modules.Sys.Shared.Domains.Diagnostics;
 using App.Modules.Sys.Shared.Domains.Media;
 using App.Modules.Sys.Shared.Domains.Media.Services;
-using App.Modules.Sys.Shared.ObjectStorage.Models;
-using App.Modules.Sys.Shared.ObjectStorage.Models.Enums;
-using App.Modules.Sys.Shared.ObjectStorage.Services;
-using App.Modules.Sys.Shared.Repositories;
+using App.Modules.Sys.Shared.Domains.Persistence.ObjectStorage.Models;
+using App.Modules.Sys.Shared.Domains.Persistence.ObjectStorage.Models.Enums;
+using App.Modules.Sys.Shared.Domains.Persistence.ObjectStorage.Services;
+using App.Modules.Sys.Shared.Domains.Persistence.Repositories;
 using App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos;
 
 namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
@@ -18,7 +18,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
     /// <summary>
     /// Implementation of <see cref="IWikiMediaApplicationService"/>.
     /// </summary>
-    public class WikiMediaApplicationService
+    internal class WikiMediaApplicationService
         : CrustStateAppServiceBase<WikiMedia, WikiMediaReadDto, WikiMediaWriteDto, WikiMediaWriteDto>,
           IWikiMediaApplicationService
     {
@@ -224,7 +224,7 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
             {
                 WikiPageFK = wikiPageFK,
                 BlobId = blobId,
-                MediaType = uploadResult.MediaType,
+                MediaType = uploadResult.MimeType,
                 ContentHash = uploadResult.ContentHash,
                 SourceMediaFK = sourceMediaFK,
                 Title = title,

@@ -1,4 +1,4 @@
-using App.Modules.Sys.Shared.Application;
+using App.Modules.Sys.Shared.Domains.Application;
 
 namespace App.Modules.Wikis.Application.Domains.Wikis.Services
 {
