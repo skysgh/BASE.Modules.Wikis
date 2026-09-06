@@ -34,8 +34,6 @@
 
     <ItemGroup>
         <Folder Include="Constants\" />
-        <Folder Include="Domains\Examples\Entities\Implementations\" />
-        <Folder Include="Domains\Examples\Settings\" />
         <Folder Include="Domains\Examples\Repositories\Implementations\" />
     </ItemGroup>
 

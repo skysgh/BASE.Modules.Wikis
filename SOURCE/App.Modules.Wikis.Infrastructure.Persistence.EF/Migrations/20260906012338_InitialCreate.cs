@@ -3,8 +3,6 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
-
 namespace App.Modules.Wikis.Infrastructure.Migrations
 {
     /// <inheritdoc />
@@ -470,20 +468,6 @@ namespace App.Modules.Wikis.Infrastructure.Migrations
                 .Annotation("SqlServer:TemporalHistoryTableSchema", "wikis_wikis")
                 .Annotation("SqlServer:TemporalPeriodEndColumnName", "SysEndTime")
                 .Annotation("SqlServer:TemporalPeriodStartColumnName", "SysStartTime");
-
-            migrationBuilder.InsertData(
-                schema: "wikis_wikis",
-                table: "Wikis",
-                columns: new[] { "Id", "CreatedByPrincipalId", "CreatedOnUtc", "Description", "Enabled", "Key", "LastModifiedByPrincipalId", "LastModifiedOnUtc", "OwnerWorkspaceId", "RecordMutability", "RecordState", "StateChangedByPrincipalId", "StateChangedOnDateTimeUtc", "Title" },
-                values: new object[,]
-                {
-                    { new Guid("07db6a3f-bde1-d772-d162-36a69635611e"), "SYSTEM", new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "Reference material and resource documentation.", true, "resources", "SYSTEM", new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 5, 4, null, null, "Resources" },
-                    { new Guid("459b165f-0a68-e67f-37cb-0b8720e28494"), "SYSTEM", new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "Developer documentation, spikes, and engineering notes.", true, "developers", "SYSTEM", new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 5, 4, null, null, "Developers" },
-                    { new Guid("46d654b0-5a0b-45d4-6e20-3cc93ea72d2d"), "SYSTEM", new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "Internal, organisation-facing wiki space.", true, "intranet", "SYSTEM", new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 5, 4, null, null, "Intranet" },
-                    { new Guid("6f61873b-7862-dd7c-ee16-0da2e9700172"), "SYSTEM", new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "Shared, cross-cutting knowledge common to everyone.", true, "commons", "SYSTEM", new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 5, 4, null, null, "Commons" },
-                    { new Guid("7eee4e19-a93e-6eeb-71d6-79876fe9b55c"), "SYSTEM", new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "Configuration and administration guidance.", true, "settings", "SYSTEM", new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 5, 4, null, null, "Settings" },
-                    { new Guid("c88f756c-e1b6-2d6a-5ed3-61c4964642bd"), "SYSTEM", new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "The default wiki document store.", true, "repo1", "SYSTEM", new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 5, 4, null, null, "Repository 1" }
-                });
 
             migrationBuilder.CreateIndex(
                 name: "IX_WikiAcl_WikiFK",
