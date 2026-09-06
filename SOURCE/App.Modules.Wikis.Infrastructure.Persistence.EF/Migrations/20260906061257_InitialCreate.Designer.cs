@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace App.Modules.Wikis.Infrastructure.Migrations
 {
     [DbContext(typeof(ModuleDbContext))]
-    [Migration("20260906012338_InitialCreate")]
+    [Migration("20260906061257_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
