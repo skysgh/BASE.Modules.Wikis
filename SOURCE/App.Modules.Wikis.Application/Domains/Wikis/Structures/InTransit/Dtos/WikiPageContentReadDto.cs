@@ -21,11 +21,12 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos
     /// versions through their own endpoints.
     /// </para>
     /// <para>
-    /// A page that exists but has no published version yet (a fresh page, or a
-    /// DokuWiki-style "missing" path) returns with version fields defaulted and
-    /// <see cref="HasContent"/> = <c>false</c>, so the client can render the
-    /// "this page does not exist yet — create it" invitation without a separate
-    /// existence probe.
+    /// A stored page without a published version returns with version fields
+    /// defaulted and <see cref="HasContent"/> = <c>false</c>. A readable
+    /// DokuWiki-style missing path returns the same render shape with
+    /// <see cref="Id"/> = <see cref="Guid.Empty"/> and a server-computed
+    /// <see cref="CanAuthor"/> capability, so the client can render the create
+    /// invitation without a separate existence or ACL probe.
     /// </para>
     /// </remarks>
     public class WikiPageContentReadDto : IHasGuidId, IHasTitleAndDescription
@@ -96,5 +97,12 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Structures.InTransit.Dtos
         /// to render the "create this page" invitation.
         /// </summary>
         public bool HasContent { get; set; }
+
+        /// <summary>
+        /// Gets or sets whether the current principal may author this page or
+        /// create it at the requested path. This is display guidance only;
+        /// save operations re-evaluate the authoritative ACL.
+        /// </summary>
+        public bool CanAuthor { get; set; }
     }
 }

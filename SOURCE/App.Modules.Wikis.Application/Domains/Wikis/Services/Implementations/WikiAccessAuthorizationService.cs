@@ -16,9 +16,10 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
     /// Implementation of <see cref="IWikiAccessAuthorizationService"/>.
     /// <para>
     /// Resolves the current principal chain (user -> groups -> workspace) and
-    /// evaluates <see cref="WikiAcl"/> grants for a required permission. The
-    /// page-scoped grant is the more specific override; a wiki-wide grant is the
-    /// fallback. <see cref="PrincipalType.Everyone"/> and
+    /// evaluates <see cref="WikiAcl"/> grants for a required permission. A
+    /// matching root- or page-scoped grant authorizes the operation; the
+    /// compatibility fallback applies only when no relevant grants exist.
+    /// <see cref="PrincipalType.Everyone"/> and
     /// <see cref="PrincipalType.Anonymous"/> grants match without an id, so a
     /// resource shared with "everyone" is readable by any caller of the right
     /// audience without an explicit per-principal row.
@@ -63,33 +64,76 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
             string permissionKey,
             CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrWhiteSpace(permissionKey))
-            {
-                return false;
-            }
-
-            // Resolve the page's owning wiki. If the page does not exist we
-            // return false (not an exception) so the caller can collapse
-            // "missing" and "denied" into a single non-revealing outcome and
-            // never act as an existence oracle.
-            Guid? wikiId = await this._pageRepository
-                .Query()
-                .Where(p => p.Id == wikiPageId)
-                .Select(p => (Guid?)p.WikiFK)
-                .FirstOrDefaultAsync(cancellationToken)
-                .ConfigureAwait(false);
-
-            if (wikiId is null)
-            {
-                return false;
-            }
-
-            return await this.EvaluatePermissionAsync(
-                    wikiId.Value,
-                    wikiPageId,
+            IReadOnlyDictionary<Guid, bool> permissions = await this.IsPagesPermittedAsync(
+                    new[] { wikiPageId },
                     permissionKey,
                     cancellationToken)
                 .ConfigureAwait(false);
+
+            return permissions.TryGetValue(wikiPageId, out bool isPermitted)
+                && isPermitted;
+        }
+
+        /// <inheritdoc/>
+        public async Task<IReadOnlyDictionary<Guid, bool>> IsPagesPermittedAsync(
+            IReadOnlyCollection<Guid> wikiPageIds,
+            string permissionKey,
+            CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(wikiPageIds);
+
+            Guid[] requestedPageIds = wikiPageIds.Distinct().ToArray();
+            Dictionary<Guid, bool> permissions = requestedPageIds
+                .ToDictionary(pageId => pageId, _ => false);
+            Guid[] queryPageIds = requestedPageIds
+                .Where(pageId => pageId != Guid.Empty)
+                .ToArray();
+
+            if (queryPageIds.Length == 0 || string.IsNullOrWhiteSpace(permissionKey))
+            {
+                return permissions;
+            }
+
+            List<WikiPage> pages = await this._pageRepository
+                .Query()
+                .Where(page => queryPageIds.Contains(page.Id))
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            if (pages.Count == 0)
+            {
+                return permissions;
+            }
+
+            List<Guid> wikiIds = pages
+                .Select(page => page.WikiFK)
+                .Distinct()
+                .ToList();
+            List<WikiAcl> grants = await this._aclRepository
+                .Query()
+                .Where(grant => grant.PermissionKey == permissionKey
+                    && ((grant.WikiFK.HasValue && wikiIds.Contains(grant.WikiFK.Value))
+                        || (grant.WikiPageFK.HasValue && queryPageIds.Contains(grant.WikiPageFK.Value))))
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            HashSet<(int PrincipalType, Guid PrincipalId)> heldPrincipals = grants.Count > 0
+                ? await this.BuildHeldPrincipalsAsync(cancellationToken).ConfigureAwait(false)
+                : new HashSet<(int PrincipalType, Guid PrincipalId)>();
+
+            foreach (WikiPage page in pages)
+            {
+                List<WikiAcl> applicableGrants = grants
+                    .Where(grant => grant.WikiFK == page.WikiFK
+                        || grant.WikiPageFK == page.Id)
+                    .ToList();
+                bool isPermitted = applicableGrants.Count == 0
+                    ? permissionKey == WikiPermissionsGroup.Permissions.Read || this._userContextService.IsAuthenticated
+                    : applicableGrants.Any(grant => this.GrantMatches(grant, heldPrincipals));
+                permissions[page.Id] = isPermitted;
+            }
+
+            return permissions;
         }
 
         /// <inheritdoc/>
@@ -98,70 +142,61 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
             string permissionKey,
             CancellationToken cancellationToken = default)
         {
-            if (wikiId == Guid.Empty || string.IsNullOrWhiteSpace(permissionKey))
-            {
-                return false;
-            }
-
-            return await this.EvaluatePermissionAsync(
-                    wikiId,
-                    null,
+            IReadOnlyDictionary<Guid, bool> permissions = await this.IsWikisPermittedAsync(
+                    new[] { wikiId },
                     permissionKey,
                     cancellationToken)
                 .ConfigureAwait(false);
+
+            return permissions.TryGetValue(wikiId, out bool isPermitted)
+                && isPermitted;
         }
 
-        /// <summary>
-        /// Evaluates a permission for the current principal against a wiki root
-        /// and, optionally, a specific page within that root.
-        /// </summary>
-        private async Task<bool> EvaluatePermissionAsync(
-            Guid wikiId,
-            Guid? wikiPageId,
+        /// <inheritdoc/>
+        public async Task<IReadOnlyDictionary<Guid, bool>> IsWikisPermittedAsync(
+            IReadOnlyCollection<Guid> wikiIds,
             string permissionKey,
             CancellationToken cancellationToken)
         {
-            // Build the set of (PrincipalType, PrincipalId) pairs the caller
-            // operates as: their user id, their groups, and their workspace.
-            HashSet<(int PrincipalType, Guid PrincipalId)> heldPrincipals =
-                await this.BuildHeldPrincipalsAsync(cancellationToken).ConfigureAwait(false);
+            ArgumentNullException.ThrowIfNull(wikiIds);
 
-            // Load the candidate grants for this permission scoped to either the
-            // page (specific override) or its owning wiki (fallback). One query,
-            // then evaluate in memory against the principal set.
+            Guid[] requestedWikiIds = wikiIds.Distinct().ToArray();
+            Dictionary<Guid, bool> permissions = requestedWikiIds
+                .ToDictionary(id => id, _ => false);
+            Guid[] queryWikiIds = requestedWikiIds
+                .Where(id => id != Guid.Empty)
+                .ToArray();
+
+            if (queryWikiIds.Length == 0 || string.IsNullOrWhiteSpace(permissionKey))
+            {
+                return permissions;
+            }
+
             List<WikiAcl> grants = await this._aclRepository
                 .Query()
-                .Where(a => a.PermissionKey == permissionKey
-                    && (a.WikiFK == wikiId || (wikiPageId.HasValue && a.WikiPageFK == wikiPageId.Value)))
+                .Where(grant => grant.PermissionKey == permissionKey
+                    && grant.WikiFK.HasValue
+                    && queryWikiIds.Contains(grant.WikiFK.Value)
+                    && !grant.WikiPageFK.HasValue)
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
 
-            if (grants.Count == 0)
-            {
-                // Compatibility fallback: until explicit wiki ACL rows exist for
-                // a page/wiki, preserve today's open-read authoring flow.
-                // Read is allowed anonymously so media byte URLs can render in
-                // browser <img> requests (which do not carry SPA auth headers),
-                // while non-read permissions still require authentication.
-                // Once ACL rows are present, they are authoritative and this
-                // fallback no longer applies.
-                if (permissionKey == WikiPermissionsGroup.Permissions.Read)
-                {
-                    return true;
-                }
+            HashSet<(int PrincipalType, Guid PrincipalId)> heldPrincipals = grants.Count > 0
+                ? await this.BuildHeldPrincipalsAsync(cancellationToken).ConfigureAwait(false)
+                : new HashSet<(int PrincipalType, Guid PrincipalId)>();
 
-                return this._userContextService.IsAuthenticated;
+            foreach (Guid wikiId in queryWikiIds)
+            {
+                List<WikiAcl> wikiGrants = grants
+                    .Where(grant => grant.WikiFK == wikiId)
+                    .ToList();
+                bool isPermitted = wikiGrants.Count == 0
+                    ? permissionKey == WikiPermissionsGroup.Permissions.Read || this._userContextService.IsAuthenticated
+                    : wikiGrants.Any(grant => this.GrantMatches(grant, heldPrincipals));
+                permissions[wikiId] = isPermitted;
             }
 
-            foreach (WikiAcl grant in grants)
-            {
-                if (this.GrantMatches(grant, heldPrincipals))
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return permissions;
         }
 
         /// <summary>

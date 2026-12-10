@@ -172,5 +172,135 @@ namespace Tests.Modules.Wikis.Static.Application
 
             Assert.False(permitted);
         }
+
+        [Fact]
+        public async Task WhenBatchContainsPageGrant_ThenCapabilitiesStayScopedAndMissingIdsAreDenied()
+        {
+            Guid wikiId = Guid.NewGuid();
+            Guid grantedPageId = Guid.NewGuid();
+            Guid unscopedPageId = Guid.NewGuid();
+            Guid missingPageId = Guid.NewGuid();
+            Guid callerUserId = Guid.NewGuid();
+
+            IWikiAclRepository aclRepository = Substitute.For<IWikiAclRepository>();
+            IWikiPageRepository pageRepository = Substitute.For<IWikiPageRepository>();
+            IUserContextService userContextService = Substitute.For<IUserContextService>();
+            IPrincipalContextFactory principalContextFactory = Substitute.For<IPrincipalContextFactory>();
+            IAppLogger logger = Substitute.For<IAppLogger>();
+
+            pageRepository.Query().Returns(new[]
+            {
+                new WikiPage
+                {
+                    Id = grantedPageId,
+                    WikiFK = wikiId,
+                    Path = "guide/restricted",
+                    Slug = "restricted",
+                    Title = "Restricted",
+                    Enabled = true,
+                },
+                new WikiPage
+                {
+                    Id = unscopedPageId,
+                    WikiFK = wikiId,
+                    Path = "guide/open",
+                    Slug = "open",
+                    Title = "Open",
+                    Enabled = true,
+                },
+            }.AsAsyncQueryable());
+            aclRepository.Query().Returns(new[]
+            {
+                new WikiAcl
+                {
+                    Id = Guid.NewGuid(),
+                    WikiFK = null,
+                    WikiPageFK = grantedPageId,
+                    PrincipalId = Guid.NewGuid(),
+                    PrincipalType = (int)PrincipalType.User,
+                    PermissionKey = WikiPermissionsGroup.Permissions.Author,
+                },
+            }.AsAsyncQueryable());
+            userContextService.IsAuthenticated.Returns(true);
+            principalContextFactory
+                .BuildAsync(Arg.Any<CancellationToken>())
+                .Returns(Task.FromResult(new SettingsPrincipalContext
+                {
+                    UserId = callerUserId,
+                }));
+
+            WikiAccessAuthorizationService service = new WikiAccessAuthorizationService(
+                aclRepository,
+                pageRepository,
+                userContextService,
+                principalContextFactory,
+                logger);
+
+            IReadOnlyDictionary<Guid, bool> permissions = await service.IsPagesPermittedAsync(
+                new[] { grantedPageId, unscopedPageId, missingPageId },
+                WikiPermissionsGroup.Permissions.Author,
+                CancellationToken.None);
+
+            Assert.False(permissions[grantedPageId]);
+            Assert.True(permissions[unscopedPageId]);
+            Assert.False(permissions[missingPageId]);
+        }
+
+        [Fact]
+        public async Task WhenEvaluatingWikiRoots_ThenPageScopedGrantsDoNotChangeRootCapability()
+        {
+            Guid wikiWithOnlyPageGrantId = Guid.NewGuid();
+            Guid wikiWithRootGrantId = Guid.NewGuid();
+            Guid callerUserId = Guid.NewGuid();
+
+            IWikiAclRepository aclRepository = Substitute.For<IWikiAclRepository>();
+            IWikiPageRepository pageRepository = Substitute.For<IWikiPageRepository>();
+            IUserContextService userContextService = Substitute.For<IUserContextService>();
+            IPrincipalContextFactory principalContextFactory = Substitute.For<IPrincipalContextFactory>();
+            IAppLogger logger = Substitute.For<IAppLogger>();
+
+            aclRepository.Query().Returns(new[]
+            {
+                new WikiAcl
+                {
+                    Id = Guid.NewGuid(),
+                    WikiFK = null,
+                    WikiPageFK = Guid.NewGuid(),
+                    PrincipalId = Guid.NewGuid(),
+                    PrincipalType = (int)PrincipalType.User,
+                    PermissionKey = WikiPermissionsGroup.Permissions.Author,
+                },
+                new WikiAcl
+                {
+                    Id = Guid.NewGuid(),
+                    WikiFK = wikiWithRootGrantId,
+                    PrincipalId = Guid.NewGuid(),
+                    PrincipalType = (int)PrincipalType.User,
+                    PermissionKey = WikiPermissionsGroup.Permissions.Author,
+                },
+            }.AsAsyncQueryable());
+            userContextService.IsAuthenticated.Returns(true);
+            principalContextFactory
+                .BuildAsync(Arg.Any<CancellationToken>())
+                .Returns(Task.FromResult(new SettingsPrincipalContext
+                {
+                    UserId = callerUserId,
+                }));
+
+            WikiAccessAuthorizationService service = new WikiAccessAuthorizationService(
+                aclRepository,
+                pageRepository,
+                userContextService,
+                principalContextFactory,
+                logger);
+
+            IReadOnlyDictionary<Guid, bool> permissions = await service.IsWikisPermittedAsync(
+                new[] { wikiWithOnlyPageGrantId, wikiWithRootGrantId },
+                WikiPermissionsGroup.Permissions.Author,
+                CancellationToken.None);
+
+            Assert.True(permissions[wikiWithOnlyPageGrantId]);
+            Assert.False(permissions[wikiWithRootGrantId]);
+        }
     }
 }

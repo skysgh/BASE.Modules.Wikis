@@ -45,8 +45,35 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services
             CancellationToken cancellationToken = default);
 
         /// <summary>
+        /// Determines permission for a collection of pages in one governed
+        /// application operation. A missing page is returned as denied, so
+        /// callers do not learn whether an inaccessible page exists.
+        /// </summary>
+        /// <remarks>
+        /// Objective: project per-page capabilities for a Browse tree without
+        /// issuing one authorization query per row. Constellation:
+        /// `WikiPageApplicationService -> IWikiAccessAuthorizationService ->
+        /// IWikiPageRepository/IWikiAclRepository`. This service owns principal
+        /// resolution and ACL matching; the caller owns only the resulting
+        /// boolean capability. The result is advisory UI metadata: write
+        /// operations must recheck the same permission at the application
+        /// boundary. A second registry or client-side ACL evaluation was
+        /// rejected because either would split authorization authority.
+        /// </remarks>
+        /// <param name="wikiPageIds">Page ids to evaluate.</param>
+        /// <param name="permissionKey">The required Wiki permission key.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>A permission result for each requested id; missing ids map to <c>false</c>.</returns>
+        Task<IReadOnlyDictionary<Guid, bool>> IsPagesPermittedAsync(
+            IReadOnlyCollection<Guid> wikiPageIds,
+            string permissionKey,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Determines whether the current principal holds the given permission
-        /// on the specified wiki root.
+        /// on the specified Wiki root. Only root-scoped grants participate;
+        /// page-scoped grants do not grant the ability to create a top-level
+        /// page.
         /// </summary>
         /// <param name="wikiId">The wiki root the permission is required on.</param>
         /// <param name="permissionKey">
@@ -62,6 +89,26 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services
         /// </returns>
         Task<bool> IsWikiPermittedAsync(
             Guid wikiId,
+            string permissionKey,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Determines permission for multiple Wiki roots in one governed
+        /// operation, used to publish root-level capabilities without an ACL
+        /// query for each client-list row.
+        /// </summary>
+        /// <remarks>
+        /// Wiki-root capabilities are evaluated only from root-scoped grants;
+        /// page-scoped grants cannot change the ability to create a top-level
+        /// page. The resulting booleans are UI guidance, while each write still
+        /// rechecks the permission through this service.
+        /// </remarks>
+        /// <param name="wikiIds">Wiki root ids to evaluate.</param>
+        /// <param name="permissionKey">The required Wiki permission key.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>A permission result for each requested id; empty ids map to <c>false</c>.</returns>
+        Task<IReadOnlyDictionary<Guid, bool>> IsWikisPermittedAsync(
+            IReadOnlyCollection<Guid> wikiIds,
             string permissionKey,
             CancellationToken cancellationToken = default);
     }

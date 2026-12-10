@@ -33,7 +33,8 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Maps
                 .Ignore(dest => dest.ContentFormatKey)
                 .Ignore(dest => dest.ContentHash)
                 .Ignore(dest => dest.Body)
-                .Ignore(dest => dest.HasContent);
+                .Ignore(dest => dest.HasContent)
+                .Ignore(dest => dest.CanAuthor);
         }
     }
 }

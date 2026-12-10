@@ -16,7 +16,9 @@ namespace App.Modules.Wikis.Interfaces.API.REST.Domains.V1.Wikis
     /// controller are filtered by the ADR-020 central pre-query handler against ADR-013
     /// <c>Share</c> rows; writes are gated by the pre-commit handler in the same pipeline.
     /// If the caller cannot see or write a row, the persistence layer refuses it — this
-    /// controller does not need to know. See ADR-027 for the full rationale, including
+    /// controller does not need to know. The client-roots projection additionally
+    /// filters by Wiki ACL Read and appends only the current principal's author
+    /// capability; it never exposes ACL rows. See ADR-027 for the full rationale, including
     /// why <c>[Authorize]</c>, <c>[AllowAnonymous]</c>, <c>[DemandPermission]</c>, and
     /// <c>[RequirePermission]</c> are forbidden here.
     /// </remarks>
@@ -54,6 +56,24 @@ namespace App.Modules.Wikis.Interfaces.API.REST.Domains.V1.Wikis
         public ActionResult<WikiClientConfigReadDto> GetClientConfig()
         {
             return this.Ok(this._wikiApplicationService.GetClientConfig());
+        }
+
+        /// <summary>
+        /// Returns readable Wiki roots with server-computed root-authoring
+        /// capability for client navigation, including an empty page tree.
+        /// </summary>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>Readable Wiki roots and the caller's root-level author capability.</returns>
+        [HttpGet(ApiRoutes.Rest.V1.Wikis.ClientRootsAction)]
+        [ProducesResponseType(200)]
+        public async Task<ActionResult<IReadOnlyList<WikiClientRootReadDto>>> GetClientRootsAsync(
+            CancellationToken cancellationToken = default)
+        {
+            IReadOnlyList<WikiClientRootReadDto> roots = await this._wikiApplicationService
+                .GetClientRootsAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            return this.Ok(roots);
         }
     }
 }

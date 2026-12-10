@@ -13,6 +13,24 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services
         : ICrudStateAppService<WikiReadDto, WikiWriteDto, WikiWriteDto>
     {
         /// <summary>
+        /// Returns readable Wiki roots with the current principal's root-level
+        /// authoring capability for client navigation and empty-tree actions.
+        /// </summary>
+        /// <remarks>
+        /// Objective: let the VDL Wiki tree offer a top-level create action even
+        /// when no page rows exist. Constellation:
+        /// `WikiController -> WikiApplicationService -> IWikiAccessAuthorizationService`
+        /// and the governed Wiki repository query. The service owns permission
+        /// projection; the controller owns only HTTP adaptation. The capability
+        /// is advisory and does not replace save-time ACL enforcement or expose
+        /// ACL rows.
+        /// </remarks>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>Readable Wiki roots with server-computed authoring capability.</returns>
+        Task<IReadOnlyList<WikiClientRootReadDto>> GetClientRootsAsync(
+            CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Returns the operator-configured client-side defaults for the wiki
         /// host component (namespace, slug, root document name, no-content
         /// message). This projection is read from

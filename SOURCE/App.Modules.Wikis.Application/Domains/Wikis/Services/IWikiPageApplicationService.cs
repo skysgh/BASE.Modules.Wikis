@@ -31,8 +31,10 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services
 
         /// <summary>
         /// Composes the server-side single-GET render projection for a page by
-        /// its canonical <see cref="WikiPageContentReadDto.Path"/> within a wiki
-        /// root (DokuWiki-style addressing).
+        /// its canonical <see cref="WikiPageContentReadDto.Path"/> within a Wiki
+        /// root (DokuWiki-style addressing). A missing path in a readable Wiki
+        /// returns a create-invitation projection with its authoring capability;
+        /// the Wiki root and parent-page permissions remain server-authoritative.
         /// </summary>
         /// <param name="wikiId">The owning wiki root id.</param>
         /// <param name="path">
@@ -42,10 +44,10 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>
         /// The composed <see cref="WikiPageContentReadDto"/>, or <c>null</c> when
-        /// no page exists at that path. A path whose page exists but has no
-        /// published version is returned with
-        /// <see cref="WikiPageContentReadDto.HasContent"/> = <c>false</c>, which
-        /// the client renders as the "create this page" invitation.
+        /// the Wiki does not exist or the caller cannot read the Wiki/page. A
+        /// missing path is represented by <see cref="WikiPageContentReadDto.Id"/>
+        /// equal to <see cref="Guid.Empty"/> and
+        /// <see cref="WikiPageContentReadDto.HasContent"/> = <c>false</c>.
         /// </returns>
         Task<WikiPageContentReadDto?> GetContentByPathAsync(
             Guid wikiId,
@@ -53,14 +55,13 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services
             CancellationToken cancellationToken = default);
 
         /// <summary>
-        /// Lists the thin page rows that belong to a single wiki root,
-        /// ordered by their canonical <c>Path</c> so the
-        /// client can build a stable tree without depending on generic OData
-        /// filtering or ordering over internal foreign-key properties.
+        /// Lists readable thin page rows for a single Wiki root, ordered by
+        /// canonical <c>Path</c>. Each row includes the current principal's
+        /// server-computed authoring capability for tree actions.
         /// </summary>
         /// <param name="wikiId">The owning wiki root id.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
-        /// <returns>The ordered page rows for the wiki root.</returns>
+        /// <returns>The ordered readable page rows for the Wiki root.</returns>
         Task<IReadOnlyList<WikiPageReadDto>> GetPagesByWikiAsync(
             Guid wikiId,
             CancellationToken cancellationToken = default);

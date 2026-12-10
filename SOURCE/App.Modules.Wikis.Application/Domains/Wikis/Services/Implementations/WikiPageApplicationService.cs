@@ -15,6 +15,12 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
     /// <summary>
     /// Implementation of <see cref="IWikiPageApplicationService"/>.
     /// </summary>
+    /// <remarks>
+    /// This service composes page metadata, body storage and Wiki ACL checks
+    /// through the governed repository path. Read projections carry only
+    /// server-computed capabilities; save operations always recheck
+    /// authorization before creating a page or version.
+    /// </remarks>
     internal class WikiPageApplicationService
         : CrustStateAppServiceBase<WikiPage, WikiPageReadDto, WikiPageWriteDto, WikiPageWriteDto>,
           IWikiPageApplicationService
@@ -69,6 +75,18 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
                 return null;
             }
 
+            bool canReadPage = await this._accessAuthorizationService
+                .IsPagePermittedAsync(
+                    page.Id,
+                    WikiPermissionsGroup.Permissions.Read,
+                    cancellationToken)
+                .ConfigureAwait(false);
+
+            if (!canReadPage)
+            {
+                return null;
+            }
+
             return await this.ComposeContentAsync(page, cancellationToken).ConfigureAwait(false);
         }
 
@@ -83,14 +101,91 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
                 return null;
             }
 
+            string canonicalPath = path.Trim();
             WikiPage? page = await this.Repository
                 .Query()
                 .FirstOrDefaultAsync(
-                    p => p.WikiFK == wikiId && p.Path == path,
+                    p => p.WikiFK == wikiId && p.Path == canonicalPath,
                     cancellationToken)
                 .ConfigureAwait(false);
 
             if (page is null)
+            {
+                Wiki? wiki = await this._wikiRepository
+                    .QueryById(wikiId)
+                    .FirstOrDefaultAsync(cancellationToken)
+                    .ConfigureAwait(false);
+
+                if (wiki is null)
+                {
+                    return null;
+                }
+
+                WikiPage? parentPage = await this.GetParentPageAsync(
+                        wikiId,
+                        canonicalPath,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+
+                if (parentPage is not null)
+                {
+                    bool canReadParent = await this._accessAuthorizationService
+                        .IsPagePermittedAsync(
+                            parentPage.Id,
+                            WikiPermissionsGroup.Permissions.Read,
+                            cancellationToken)
+                        .ConfigureAwait(false);
+
+                    if (!canReadParent)
+                    {
+                        return null;
+                    }
+                }
+                else
+                {
+                    bool canReadWiki = await this._accessAuthorizationService
+                        .IsWikiPermittedAsync(
+                            wikiId,
+                            WikiPermissionsGroup.Permissions.Read,
+                            cancellationToken)
+                        .ConfigureAwait(false);
+
+                    if (!canReadWiki)
+                    {
+                        return null;
+                    }
+                }
+
+                bool canAuthor = await this.CanAuthorNewPathAsync(
+                        wikiId,
+                        parentPage,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+
+                return new WikiPageContentReadDto
+                {
+                    Id = Guid.Empty,
+                    WikiFK = wikiId,
+                    Path = canonicalPath,
+                    Slug = DeriveSlug(canonicalPath),
+                    Title = string.Empty,
+                    Description = string.Empty,
+                    ContentFormatKey = this._configuration.DefaultContentFormatKey,
+                    Body = string.Empty,
+                    ContentHash = string.Empty,
+                    HasContent = false,
+                    CanAuthor = canAuthor,
+                };
+            }
+
+            bool canReadPage = await this._accessAuthorizationService
+                .IsPagePermittedAsync(
+                    page.Id,
+                    WikiPermissionsGroup.Permissions.Read,
+                    cancellationToken)
+                .ConfigureAwait(false);
+
+            if (!canReadPage)
             {
                 return null;
             }
@@ -112,7 +207,30 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
 
-            return pages;
+            Guid[] pageIds = pages.Select(page => page.Id).ToArray();
+            IReadOnlyDictionary<Guid, bool> readPermissions = await this._accessAuthorizationService
+                .IsPagesPermittedAsync(
+                    pageIds,
+                    WikiPermissionsGroup.Permissions.Read,
+                    cancellationToken)
+                .ConfigureAwait(false);
+            IReadOnlyDictionary<Guid, bool> authorPermissions = await this._accessAuthorizationService
+                .IsPagesPermittedAsync(
+                    pageIds,
+                    WikiPermissionsGroup.Permissions.Author,
+                    cancellationToken)
+                .ConfigureAwait(false);
+
+            foreach (WikiPageReadDto page in pages)
+            {
+                page.CanAuthor = authorPermissions.TryGetValue(page.Id, out bool canAuthor)
+                    && canAuthor;
+            }
+
+            return pages
+                .Where(page => readPermissions.TryGetValue(page.Id, out bool canRead)
+                    && canRead)
+                .ToArray();
         }
 
         /// <inheritdoc/>
@@ -137,17 +255,22 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
 
             if (page is null)
             {
-                bool canCreateInWiki = await this._accessAuthorizationService
-                    .IsWikiPermittedAsync(
+                WikiPage? parentPage = await this.GetParentPageAsync(
                         request.WikiFK,
-                        WikiPermissionsGroup.Permissions.Author,
+                        path,
                         cancellationToken)
                     .ConfigureAwait(false);
 
-                if (!canCreateInWiki)
+                bool canCreateAtPath = await this.CanAuthorNewPathAsync(
+                        request.WikiFK,
+                        parentPage,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+
+                if (!canCreateAtPath)
                 {
                     throw new UnauthorizedAccessException(
-                        "The current principal is not permitted to author content in this wiki.");
+                        "The current principal is not permitted to author content at this path.");
                 }
             }
             else
@@ -308,6 +431,55 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
         }
 
         /// <summary>
+        /// Resolves the immediate parent page for a missing canonical path.
+        /// </summary>
+        /// <remarks>
+        /// The parent is the authorization boundary for a child-page create;
+        /// if no immediate parent exists, the Wiki root remains the boundary.
+        /// This preserves the existing path model rather than inferring a
+        /// movable hierarchy from page ids.
+        /// </remarks>
+        private async Task<WikiPage?> GetParentPageAsync(
+            Guid wikiId,
+            string path,
+            CancellationToken cancellationToken)
+        {
+            int lastSeparator = path.LastIndexOf('/');
+            if (lastSeparator <= 0)
+            {
+                return null;
+            }
+
+            string parentPath = path[..lastSeparator];
+            return await this.Repository
+                .Query()
+                .FirstOrDefaultAsync(
+                    page => page.WikiFK == wikiId && page.Path == parentPath,
+                    cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Checks the authoritative permission boundary for creating a missing
+        /// path: its existing parent page, or the Wiki root when no parent exists.
+        /// </summary>
+        private Task<bool> CanAuthorNewPathAsync(
+            Guid wikiId,
+            WikiPage? parentPage,
+            CancellationToken cancellationToken)
+        {
+            return parentPage is null
+                ? this._accessAuthorizationService.IsWikiPermittedAsync(
+                    wikiId,
+                    WikiPermissionsGroup.Permissions.Author,
+                    cancellationToken)
+                : this._accessAuthorizationService.IsPagePermittedAsync(
+                    parentPage.Id,
+                    WikiPermissionsGroup.Permissions.Author,
+                    cancellationToken);
+        }
+
+        /// <summary>
         /// Composes the content projection for a resolved page: maps the page
         /// metadata, then resolves the current published version's metadata and
         /// inline body via the body store. A page with no current version is
@@ -320,6 +492,12 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Services.Implementations
         {
             WikiPageContentReadDto dto =
                 this.ObjectMappingService.Map<WikiPage, WikiPageContentReadDto>(page);
+            dto.CanAuthor = await this._accessAuthorizationService
+                .IsPagePermittedAsync(
+                    page.Id,
+                    WikiPermissionsGroup.Permissions.Author,
+                    cancellationToken)
+                .ConfigureAwait(false);
 
             if (page.CurrentVersionId is null)
             {

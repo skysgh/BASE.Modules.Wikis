@@ -49,6 +49,13 @@ namespace App.Modules.Wikis.Interfaces.API.REST.Constants
                     /// Value: "client-config"
                     /// </summary>
                     public const string ClientConfigAction = "client-config";
+
+                    /// <summary>
+                    /// Controller-relative route returning readable Wiki roots
+                    /// with current-principal root authoring capability.
+                    /// Value: "client-roots"
+                    /// </summary>
+                    public const string ClientRootsAction = "client-roots";
                 }
 
                 /// <summary>WikiPage endpoints.</summary>
@@ -82,15 +89,17 @@ namespace App.Modules.Wikis.Interfaces.API.REST.Constants
                     /// The <c>{**path}</c> catch-all carries the full slash-shaped
                     /// page path (e.g. <c>engineering/onboarding/setup</c>); a
                     /// page that does not exist yet returns a projection with
-                    /// <c>HasContent = false</c> so the client renders the "create
-                    /// this page" invitation without a separate existence probe.
+                    /// <c>HasContent = false</c> and a server-computed
+                    /// <c>CanAuthor</c> capability so the client renders the
+                    /// create invitation without a separate ACL probe.
                     /// </remarks>
                     public const string ContentByPathAction = "wiki/{wikiId:guid}/content/{**path}";
 
                     /// <summary>
-                    /// Controller-relative action route template for listing the thin
-                    /// page rows that belong to a single wiki root in canonical path
-                    /// order. Value: "wiki/{wikiId:guid}".
+                    /// Controller-relative action route template for listing
+                    /// readable page rows for one Wiki root in canonical path
+                    /// order, including authoring capabilities. Value:
+                    /// "wiki/{wikiId:guid}".
                     /// </summary>
                     public const string ByWikiAction = "wiki/{wikiId:guid}";
 

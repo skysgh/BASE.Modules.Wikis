@@ -14,8 +14,9 @@ namespace App.Modules.Wikis.Interfaces.API.REST.Domains.V1.Wikis
     /// Inherits the standard CRUST endpoints from
     /// <see cref="CrudStateControllerBase{TReadDto,TCreateDto,TUpdateDto}"/>.
     /// OData provides filtering, paging, and sorting; global middleware enforces
-    /// MaxTop. Authorization is handled in the base controller via the service's
-    /// share-based policy resolution, not simplistic role attributes.
+    /// MaxTop. The composed page list/content/save actions also use the Wiki
+    /// application service's share-based ACL checks; save authorization is
+    /// repeated at the application boundary.
     /// <para>
     /// In addition to the inherited CRUST surface (which returns the thin page
     /// row), this controller exposes a server-composed single-GET render
@@ -41,8 +42,9 @@ namespace App.Modules.Wikis.Interfaces.API.REST.Domains.V1.Wikis
         }
 
         /// <summary>
-        /// Lists the thin page rows that belong to one wiki root, ordered by
-        /// canonical path for stable client-side tree construction.
+        /// Lists readable thin page rows for one Wiki root, ordered by
+        /// canonical path for stable client-side tree construction. Each row
+        /// includes the server-computed authoring capability for the caller.
         /// </summary>
         /// <param name="wikiId">The owning wiki root id.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -74,7 +76,7 @@ namespace App.Modules.Wikis.Interfaces.API.REST.Domains.V1.Wikis
         /// <see cref="WikiPageContentReadDto.HasContent"/> = <c>false</c>.
         /// </returns>
         /// <response code="200">The composed page content.</response>
-        /// <response code="404">No page exists with that id.</response>
+        /// <response code="404">No readable page exists with that id.</response>
         [HttpGet(ApiRoutes.Rest.V1.WikiPages.ContentByIdAction)]
         [ProducesResponseType(200)]
         [ProducesResponseType(404)]
@@ -96,7 +98,9 @@ namespace App.Modules.Wikis.Interfaces.API.REST.Domains.V1.Wikis
 
         /// <summary>
         /// Gets the server-composed render projection for a page by its
-        /// canonical DokuWiki-style path within a wiki root.
+        /// canonical DokuWiki-style path within a Wiki root. A missing path in
+        /// a readable Wiki returns a create invitation with its authoring
+        /// capability; unreadable or unknown Wikis remain not found.
         /// </summary>
         /// <param name="wikiId">The owning wiki root id from the route.</param>
         /// <param name="path">
@@ -107,11 +111,13 @@ namespace App.Modules.Wikis.Interfaces.API.REST.Domains.V1.Wikis
         /// <returns>
         /// The composed <see cref="WikiPageContentReadDto"/>. A path whose page
         /// does not exist yet returns with
-        /// <see cref="WikiPageContentReadDto.HasContent"/> = <c>false</c> so the
-        /// client renders the "create this page" invitation.
+        /// <see cref="WikiPageContentReadDto.Id"/> equal to
+        /// <see cref="Guid.Empty"/> and
+        /// <see cref="WikiPageContentReadDto.HasContent"/> = <c>false</c>, so
+        /// the client can show the create invitation and gate Edit.
         /// </returns>
         /// <response code="200">The composed page content (may be a create invitation).</response>
-        /// <response code="404">No page exists at that path.</response>
+        /// <response code="404">The Wiki does not exist or the caller cannot read it.</response>
         [HttpGet(ApiRoutes.Rest.V1.WikiPages.ContentByPathAction)]
         [ProducesResponseType(200)]
         [ProducesResponseType(404)]

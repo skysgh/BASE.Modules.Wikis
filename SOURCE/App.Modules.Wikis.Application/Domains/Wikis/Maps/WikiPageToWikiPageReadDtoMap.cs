@@ -22,7 +22,8 @@ namespace App.Modules.Wikis.Application.Domains.Wikis.Maps
                 .MapFrom(dest => dest.ParentWikiPageFK, src => src.ParentWikiPageFK)
                 .MapFrom(dest => dest.Path, src => src.Path)
                 .MapFrom(dest => dest.Slug, src => src.Slug)
-                .MapFrom(dest => dest.CurrentVersionId, src => src.CurrentVersionId);
+                .MapFrom(dest => dest.CurrentVersionId, src => src.CurrentVersionId)
+                .Ignore(dest => dest.CanAuthor);
         }
     }
 }
